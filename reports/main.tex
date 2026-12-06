@@ -1,0 +1,62 @@
+\documentclass[12pt,a4paper]{report}
+\pdfminorversion=7
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,margin=2.5cm,headheight=15pt]{geometry}
+\usepackage{graphicx,float,booktabs,array,tabularx,pdfpages}
+\usepackage{enumitem,setspace,titlesec,xcolor,caption,fancyhdr,microtype}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[unicode]{hyperref}
+\definecolor{Brand}{HTML}{255776}
+\definecolor{Ink}{HTML}{253441}
+\definecolor{Frame}{HTML}{BAC6CE}
+\definecolor{Pale}{HTML}{F1F4F6}
+\setstretch{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\setlist[itemize]{topsep=0.2em,itemsep=0.15em,leftmargin=1.5em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\titleformat{\chapter}[display]{\bfseries\Large\color{Ink}}
+  {CHƯƠNG \thechapter}{0.3em}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{-8pt}{14pt}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ModuleScope}
+\fancyhead[R]{\small Báo cáo tiến độ lần 1: Mockups / UI}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+\hypersetup{
+  colorlinks=true,linkcolor=Brand,urlcolor=Brand,citecolor=Brand,
+  pdftitle={ModuleScope - Báo cáo lần 1: Cập nhật mockups và UI},
+  pdfauthor={Nguyen Tran Phuoc; Nguyen Vo Thai Trieu},
+  pdfsubject={Software Defect Prediction - Thiết kế giao diện}
+}
+\graphicspath{{images/}{images/ui/}}
+\pdfimageresolution=72
+\pdfinclusioncopyfonts=1
+\newcommand{\Shot}[4][0bp 0bp 0bp 0bp]{%
+  \includegraphics[width=\linewidth,height=#2,keepaspectratio,trim=#1,clip]{ui/#3}
+  \par{\small #4}\par}
+\newcommand{\Screen}[1]{\textit{#1}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{sections/cover}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+\input{sections/01_scope_requirements}
+\input{sections/02_information_design}
+\input{sections/03_ui_mockups}
+\input{sections/04_ui_review}
+\label{content-end}
+\end{document}
