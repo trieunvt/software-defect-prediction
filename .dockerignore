@@ -1,6 +1,7 @@
 **
 !requirements.txt
 !requirements-reproduction.txt
+!requirements-analysis.txt
 !app/
 !app/*.py
 !static/

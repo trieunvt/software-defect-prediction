@@ -13,6 +13,16 @@ data/uploads/
 models/
 notebooks/.ipynb_checkpoints/
 notebooks/experiment-results/
+analysis/outputs/
+reports/final/generated/
+reports/final/*.pdf
+reports/final/*.aux
+reports/final/*.log
+reports/final/*.out
+reports/final/*.toc
+reports/final/*.lof
+reports/final/*.fls
+reports/final/*.fdb_latexmk
 demo-assets/*.pkl
 !demo-assets/invalid.pkl
 reports/*.aux
