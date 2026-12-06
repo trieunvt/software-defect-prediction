@@ -5,8 +5,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     SDP_RUNTIME_DIR=/var/lib/modulescope/runtime \
     SDP_MODEL_DIR=/var/lib/modulescope/models
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
+COPY requirements.txt requirements-reproduction.txt ./
+RUN pip install --no-cache-dir -r requirements.txt -c requirements-reproduction.txt \
     && useradd --uid 10001 --create-home service \
     && mkdir -p /var/lib/modulescope/runtime /var/lib/modulescope/models \
     && chown -R service:service /var/lib/modulescope

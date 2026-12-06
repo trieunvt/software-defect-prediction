@@ -8,6 +8,7 @@ __pycache__/
 !.env.example
 .DS_Store
 data/runtime/
+data/legacy/
 data/uploads/
 models/
 notebooks/.ipynb_checkpoints/
@@ -24,6 +25,7 @@ reports/*.out
 reports/*.pdf
 reports/*.toc
 reports/outputs/*.pdf
+reports/archive/
 *.mp4
 *.mov
 *.webm
