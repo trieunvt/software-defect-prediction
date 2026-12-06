@@ -1,0 +1,35 @@
+\chapter{Phạm vi và các điểm đã cải thiện}
+\section{Mục tiêu báo cáo}
+ModuleScope đánh giá nguy cơ lỗi của một module từ 21 metrics trong bộ dữ liệu
+JM1. Báo cáo lần 1 được cập nhật theo nhận xét về mockups, tập trung vào cách
+người dùng nhập dữ liệu, hiểu kết quả và theo dõi hoạt động của hệ thống.
+Ảnh minh chứng được chụp từ web đang chạy với dữ liệu demo riêng.
+
+\section{Chức năng theo vai trò}
+\begin{table}[H]\centering\small
+\caption{Phạm vi thao tác trên giao diện.}\label{tab:roles}
+\begin{tabularx}{\linewidth}{p{2.7cm}Y}
+\toprule Vai trò & Công việc chính\\\midrule
+User & Nhập metrics hoặc CSV, xem giải thích, phản hồi và tra cứu lịch sử cá nhân.\\
+Data Scientist & Theo dõi hiệu năng, phân bố đầu vào, kiểm định và quản lý phiên bản model; xuất dữ liệu.\\
+Admin & Tạo, sửa, phân quyền, khóa tài khoản và tra cứu log.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Menu hiển thị theo vai trò sau đăng nhập. Các vai trò đều có
+\Screen{My account} để đổi mật khẩu. Tên sản phẩm, nền trắng và cách bố trí
+thống nhất được giữ trong các trang làm việc.
+
+\section{Bốn thay đổi sau nhận xét}
+\begin{table}[H]\centering\small
+\caption{Từ hạn chế ban đầu đến thay đổi có thể kiểm tra.}\label{tab:changes}
+\begin{tabularx}{\linewidth}{p{0.5cm}YY}
+\toprule & Hạn chế & Thay đổi trên UI\\\midrule
+1 & Kết quả khó giải thích. & Ảnh hưởng từng metric cho User; Feature importance cho Data Scientist.\\
+2 & Upload model chưa đủ bước kiểm soát. & Upload và kiểm định trước; kích hoạt riêng; lưu và khôi phục phiên bản.\\
+3 & Theo dõi hiệu năng còn tĩnh. & Biểu đồ tuần/tháng, lọc thời gian/version, độ bao phủ review và so sánh phân bố đầu vào.\\
+4 & Nhập tay 21 metrics tốn công. & Nhập CSV nhiều module, xem lỗi từng dòng trước khi chạy và tải kết quả.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
