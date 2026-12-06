@@ -58,6 +58,8 @@ Confusion matrix: `[[1249, 115], [271, 112]]` for clean/defective class order. S
 
 ## Verification record
 
+Final submission materials for `v1.1.0` were checked in two additional rounds. A clean Git export reproduced EDA, the executed notebook, baseline metrics, final report and manuals. All 70 automated tests passed. See the [final verification record](final-verification.md) for scope and remaining link/video steps.
+
 Verified for release `v1.0.1` in December 2026.
 
 The Python 3.11 constrained image was built from the source repository. All 70 API/launcher tests passed on a clean Git export. A fresh workspace returned readiness 503 before initialization and 200 after training and setup.

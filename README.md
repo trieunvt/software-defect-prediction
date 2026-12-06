@@ -112,5 +112,6 @@ Local state uses `data/runtime/` and `models/`; Docker uses its persistent volum
 - [User guide](docs/user-guide.md)
 - [Report build](reports/README.md)
 - [Final submission manuals](docs/final-manuals.md)
+- [Final verification](docs/final-verification.md)
 - [Development workflow](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

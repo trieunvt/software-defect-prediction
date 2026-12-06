@@ -241,6 +241,6 @@ git archive --format=zip \
   {{CODE_REF}}
 ```
 
-Đưa Dataset, Code và Manuals lên Drive và kiểm tra quyền tải bằng cửa sổ riêng tư. Upload video lên YouTube, điền hai URL rồi build lại tài liệu. Trước khi nộp, mở PDF cuối để kiểm tra hai link và thông tin liên hệ.
+Đưa Dataset, Code và Manuals lên Drive và kiểm tra quyền tải bằng cửa sổ riêng tư. Upload video lên YouTube, điền hai URL rồi build lại tài liệu. Thay manuals trên Drive bằng bản vừa build. Trước khi nộp, mở hai link từ PDF cuối để kiểm tra quyền truy cập và thông tin liên hệ.
 
 Các lỗi thường gặp: sai cwd làm mất đường dẫn dataset; chưa cài Python 3.11/venv; mở CSV thiếu header; chọn sai model version; thiếu 5 review hoặc 30 đầu vào; thiếu VnTeX khi build PDF. Đối chiếu thông báo gần thao tác và các file JSON/CSV đã xuất trước khi thay đổi tham số.

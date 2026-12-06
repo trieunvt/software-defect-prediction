@@ -217,6 +217,9 @@ def build(output, config_path):
         "Hai link nằm trong reports/final/submission-config.json của source repo. "
         "Điền drive_url và youtube_url rồi chạy lại scripts/build_final_materials.py. "
         "Thông tin thành viên đã được điền; điện thoại và Zalo dùng cùng số đã cung cấp.\n")
+    audit_dir = output / "Audits"
+    audit_dir.mkdir(exist_ok=True)
+    shutil.copy2(ROOT / "docs/final-verification.md", audit_dir / "README.md")
     files = {}
     for path in output.rglob("*"):
         if path.is_file() and path.name != "checksums.json" and "Audits" not in path.parts:
