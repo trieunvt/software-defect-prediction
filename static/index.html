@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>ModuleScope · Software Defect Assessment</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="login-view" class="login-layout">
+    <section class="login-intro">
+      <div class="institution">ModuleScope <span>/</span> Software quality analysis</div>
+      <div class="rule"></div>
+      <p class="eyebrow">SOURCE-CODE QUALITY · RESEARCH & PRACTICE</p>
+      <h1>Software<br>Defect Prediction</h1>
+      <p class="lead">Assess source-code modules using McCabe and Halstead metrics, reproducible models, and observed outcomes.</p>
+      <dl class="project-info">
+        <div><dt>Dataset</dt><dd>NASA / PROMISE JM1</dd></div>
+        <div><dt>Method</dt><dd>Supervised binary classification</dd></div>
+        <div><dt>Workflow</dt><dd>Assessment, review, and model evaluation</dd></div>
+      </dl>
+      <p class="byline">Traceable predictions. Reviewed outcomes.<br>Evidence for better testing decisions.</p>
+    </section>
+    <section class="login-panel" aria-labelledby="signin-title">
+      <p class="section-number">SECURE WORKSPACE</p>
+      <h2 id="signin-title">Sign in</h2>
+      <p class="muted">Use the account provided by your administrator.</p>
+      <p id="login-notice" class="notice" role="status" hidden></p>
+      <form id="login-form">
+        <label for="login-email">Email address</label>
+        <input id="login-email" type="email" autocomplete="username" required placeholder="name@example.edu">
+        <label for="login-password">Password</label>
+        <input id="login-password" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="form-message error" role="alert"></p>
+        <button class="primary" type="submit">Sign in to workspace</button>
+      </form>
+      <p class="small muted">Your account determines your access to prediction, research, or administration tools.</p>
+      <p id="setup-notice" class="notice" hidden>This workspace has not been configured. Contact your system administrator.</p>
+    </section>
+    <footer class="login-footer">ModuleScope · Software Defect Assessment <span>McCabe & Halstead metrics · JM1 reference data</span></footer>
+  </div>
+
+  <div id="workspace" hidden>
+    <aside class="sidebar">
+      <a class="wordmark" href="#overview">ModuleScope<span>Software quality workspace</span></a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav id="navigation" aria-label="Workspace pages"></nav>
+      <div class="sidebar-foot"><p id="session-name"></p><span id="session-role" class="badge"></span><button id="logout" class="text-button">Sign out</button></div>
+    </aside>
+    <div class="workspace-body">
+      <header class="topbar"><span>Workspace <span class="separator">/</span> <strong id="page-label">Overview</strong></span><span class="top-note">Software Defect Prediction</span></header>
+      <main id="main" tabindex="-1">
+        <div id="page-message" class="notice" role="status" hidden></div>
+        <section id="page-overview" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">YOUR WORKSPACE</p><h1>Module assessment</h1><p>Assess defect likelihood, review past results, and record what you observe in practice.</p></header>
+          <div id="user-stats" class="summary-row"></div>
+          <div class="overview-grid">
+            <article class="panel"><div class="panel-title"><h2>Begin an assessment</h2><span class="section-number">01</span></div><p>Enter 21 source-code metrics from your static-analysis tool. Each result is saved to your personal history.</p><a href="#predict" class="button primary">Assess a module</a><hr><h3>How to interpret the result</h3><p class="muted">The model estimates the likelihood of reported defects. A lower score does not confirm that a module is defect-free. Use results to prioritize testing and code review.</p></article>
+            <article class="panel"><div class="panel-title"><h2>Recent assessments</h2><a href="#history">View history</a></div><div id="recent-records"></div></article>
+          </div>
+          <article class="panel"><div class="panel-title"><h2>Review requested</h2><span class="section-number">RESULT-INDEPENDENT SAMPLE</span></div><p class="small muted">A fixed 20% sample is selected independently of the prediction result. Review these modules when you have test evidence, including predictions that appear correct.</p><div id="review-queue"></div></article>
+          <div class="reference-strip"><span class="section-number">RESEARCH CONTEXT</span><p>JM1 describes C modules using McCabe and Halstead measures. The system receives metrics; it does not scan or execute source code.</p><a href="https://www.kaggle.com/datasets/semustafacevik/software-defect-prediction/data" target="_blank" rel="noreferrer">Dataset reference ↗</a></div>
+        </section>
+
+        <section id="page-predict" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">USER / NEW ASSESSMENT</p><h1>Predict a software defect</h1><p>Enter the measurements for one module. Field symbols follow the original JM1 dataset.</p></header>
+          <details class="panel import-panel"><summary>Assess multiple modules from CSV</summary><p>Import measurements from your analysis tool instead of entering 21 values for every module. Preview all rows before running predictions.</p><div class="button-group"><button type="button" id="batch-template">Download template with 32 JM1 examples</button></div><form id="batch-form"><label for="batch-file">Metrics CSV</label><input type="file" id="batch-file" accept=".csv" required><p class="small muted">UTF-8 CSV, up to 2 MB and 200 modules. Use the exact 21 JM1 column names; source_file is optional. The template has reference observations, not source code extracted by this application.</p><button type="submit" class="primary">Preview CSV</button></form><div id="batch-preview" aria-live="polite"></div></details>
+          <div class="assessment-layout">
+            <form id="prediction-form" class="panel">
+              <div class="panel-title"><h2>Module information</h2><span class="required-key">All metrics are required</span></div>
+              <label for="source-file">Module name</label><input id="source-file" name="source_file" placeholder="e.g. session_manager.c" maxlength="160" required>
+              <div class="form-tools"><label for="example-select">Load a dataset example</label><select id="example-select"><option value="">Select an example…</option></select><button type="button" id="clear-metrics" class="text-button">Clear values</button></div>
+              <p class="small muted">Examples contain real JM1 observations. Their labels are provided for reference; model predictions may differ.</p>
+              <div id="metric-fields"></div>
+              <div class="form-footer"><p class="small muted">Values are saved with the result and active model version.</p><button class="primary" type="submit">Run prediction</button></div>
+            </form>
+            <aside class="panel result-panel" aria-live="polite"><p class="eyebrow">ASSESSMENT RESULT</p><div id="prediction-result"><h2>Waiting for metrics</h2><p class="muted">Complete the form and run a prediction. The result and feedback controls will appear here.</p><div class="result-placeholder"><span>21</span>JM1 metrics per module</div></div></aside>
+          </div>
+        </section>
+
+        <section id="page-history" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">USER / PERSONAL RECORDS</p><h1>Prediction history</h1><p>Only your assessments appear here. Revisit a result to confirm or correct it against actual observations.</p></header>
+          <article class="panel">
+            <form id="history-filter" class="toolbar"><label>Search module or record<input id="history-search" type="search" placeholder="Module name or prediction ID"></label><label>Prediction<select id="history-label"><option value="all">All results</option><option>Defective</option><option>Clean</option></select></label><button type="submit">Apply filters</button></form>
+            <div class="table-wrap"><table><caption class="sr-only">Your prediction history</caption><thead><tr><th>Module / record</th><th>Date</th><th>Prediction</th><th>Defect score</th><th>Model</th><th>Feedback</th><th>Details</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+            <div id="history-pagination" class="pagination"></div>
+          </article>
+          <article id="history-detail" class="panel" hidden></article>
+        </section>
+
+        <section id="page-performance" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">DATA SCIENTIST / OBSERVATIONS</p><h1>Model performance</h1><p>Evaluate predictions against the latest feedback submitted by users.</p></header>
+          <div class="toolbar"><label>Model version<select id="performance-version"><option value="">All model versions</option></select></label><label>From (UTC)<input type="date" id="performance-start"></label><label>To (UTC)<input type="date" id="performance-end"></label><label>Group by<select id="performance-period"><option value="week">Week</option><option value="month">Month</option></select></label><button id="refresh-performance">Refresh report</button></div>
+          <div id="performance-stats" class="summary-row"></div>
+          <div class="overview-grid"><article class="panel"><div class="panel-title"><h2>Observed classification</h2><span class="section-number">USER FEEDBACK</span></div><div id="confusion-matrix"></div><p class="small muted">Rows: actual label inferred from feedback. Columns: predicted label.</p></article><article class="panel"><h2>Reading this report</h2><p id="performance-coverage"></p><p>Correct feedback confirms the predicted label. Incorrect feedback supplies the opposite label for this binary classification task.</p><p class="muted">These are user-reported observations, not an independently audited test set. Unreviewed predictions are excluded. A model version filter keeps comparisons traceable.</p><a href="#data">Review and export feedback →</a></article></div>
+          <article class="panel"><h2>Performance over time</h2><p class="small muted">Grouped by UTC prediction date and model version, using the latest feedback available now. These are not snapshots of what was known at the time. Lines require at least 5 reviewed modules per period.</p><div id="performance-trend"></div><p id="sample-coverage" class="small muted"></p></article>
+          <article class="panel"><h2>Input distribution changes</h2><p class="small muted">Compare all submitted inputs, including unreviewed predictions, with this model's reference distribution. With All model versions selected, this panel uses the active model only.</p><div id="drift-summary"></div><label for="drift-feature">Inspect a metric</label><select id="drift-feature"></select><div id="drift-chart"></div><div id="drift-table" class="table-wrap"></div></article>
+        </section>
+
+        <section id="page-model" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">DATA SCIENTIST / MODEL MANAGEMENT</p><h1>Model versions</h1><p>Upload a candidate, inspect validation results, then confirm activation. Restore an archived version when needed.</p></header>
+          <div class="overview-grid"><article class="panel"><div class="panel-title"><h2>Deployment record</h2><span class="badge green">Active</span></div><dl id="model-details" class="details"></dl><h3>Offline evaluation</h3><div id="offline-metrics"></div><p class="small muted">Evaluation is supplied by the model author. User-feedback performance is reported separately.</p></article>
+          <article class="panel"><h2>Validate a candidate</h2><p>The model stays pending after upload. Validation checks schema, probabilities, batch/boundary inputs and inference time in a separate process with resource limits.</p><form id="upload-form"><label for="model-file">Model file</label><input type="file" id="model-file" accept=".pkl" required><label for="upload-confirm" class="check-label"><input id="upload-confirm" type="checkbox" required>I created this artifact, or have verified its source.</label><p class="small muted">50 MB maximum · 21 features · binary classes 0/1. Pickle still requires a trusted publisher; process limits do not make hostile files safe.</p><button class="primary" type="submit">Upload and validate</button><p id="upload-message" class="form-message" role="status"></p></form><hr><h3>Training workflow</h3><ol class="workflow"><li>Export reviewed feedback.</li><li>Train and evaluate in your Python workspace.</li><li>Upload, inspect validation and confirm activation.</li></ol></article></div>
+          <article class="panel"><h2>Candidates and validation</h2><div id="model-candidates"></div></article>
+          <article class="panel"><h2>Archived versions</h2><p class="small muted">Restoring a version validates it again and preserves the current model in the archive. Past predictions keep their original version.</p><div id="model-archives"></div></article>
+          <article class="panel"><h2>Feature importance</h2><p class="small muted">Importance across the model's reference sample, not an explanation of one module. Positive bars mean ROC-AUC fell when that metric was shuffled.</p><div id="feature-importance" aria-live="polite"></div></article>
+        </section>
+
+        <section id="page-data" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">DATA SCIENTIST / RESEARCH DATA</p><h1>Dataset & feedback</h1><p>Inspect data provenance and export observations for offline model development.</p></header>
+          <article class="panel"><div class="panel-title"><h2>JM1 dataset profile</h2><span class="section-number">LOCAL DATASET</span></div><div id="dataset-profile"></div><p class="small muted">Source: data/downloads/jm1.csv · NASA / PROMISE repository, distributed via Kaggle.</p></article>
+          <article class="panel"><div class="panel-title"><div><h2>User feedback</h2><p class="muted">Exports include all 21 metrics, model version, prediction, correctness, and actual defect label.</p></div><div class="button-group"><button id="export-feedback" class="primary">Export feedbacks.csv</button><button id="export-history">Export full history</button></div></div><div class="table-wrap"><table><thead><tr><th>Module</th><th>Model</th><th>Prediction</th><th>Correct?</th><th>Actual defects</th><th>Note</th></tr></thead><tbody id="feedback-rows"></tbody></table></div><div id="feedback-pagination" class="pagination"></div></article>
+        </section>
+
+        <section id="page-accounts" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">ADMIN / ACCOUNT MANAGEMENT</p><h1>Workspace accounts</h1><p>Create accounts, assign roles, or lock access for User and Data Scientist accounts.</p></header>
+          <article class="panel"><div class="panel-title"><h2>Account directory</h2><button id="refresh-accounts">Refresh</button></div><div class="table-wrap"><table><thead><tr><th>Name / email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="account-rows"></tbody></table></div></article>
+          <article class="panel"><h2>Create account</h2><form id="account-form"><div class="form-grid"><label>Full name<input name="name" required minlength="2" maxlength="80"></label><label>Email<input name="email" type="email" required maxlength="160"></label><label>Temporary password<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><small>At least 10 characters. Share it with the account holder.</small></label><label>Role<select name="role"><option>User</option><option>Data Scientist</option></select></label></div><div class="form-footer"><p class="small muted">Account changes are recorded in the activity log.</p><button class="primary" type="submit">Create account</button></div></form></article>
+          <article id="account-editor" class="panel" hidden><h2>Edit account</h2><form id="edit-account-form"><input type="hidden" name="id"><div class="form-grid"><label>Name<input name="name" required minlength="2"></label><label>Role<select name="role"><option>User</option><option>Data Scientist</option></select></label><label>New password (optional)<input name="password" type="password" autocomplete="new-password" minlength="10"></label></div><div class="form-footer"><p class="small muted">Saving revokes the account's current sessions.</p><div class="button-group"><button type="button" id="cancel-account-edit">Cancel</button><button class="primary">Save changes</button></div></div></form></article>
+        </section>
+
+        <section id="page-account" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">PERSONAL SETTINGS</p><h1>My account</h1><p>Manage the credentials you use to access this workspace.</p></header>
+          <article class="panel account-settings"><h2>Change password</h2><p class="muted">After changing your password, you will be asked to sign in again on all devices.</p><form id="password-form"><label for="current-password">Current password</label><input id="current-password" type="password" autocomplete="current-password" required maxlength="256"><label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required><div class="form-footer"><p class="small muted">Use at least 10 characters.</p><button class="primary" type="submit">Update password</button></div></form></article>
+        </section>
+
+        <section id="page-logs" class="page" hidden>
+          <header class="page-heading"><p class="eyebrow">ADMIN / SYSTEM MONITORING</p><h1>Access & activity log</h1><p>Inspect requests, access denials, account updates, model changes, and exports.</p></header>
+          <div id="monitoring-stats" class="summary-row"></div>
+          <article class="panel"><div class="toolbar"><label>Event type<select id="log-kind"><option value="">All events</option><option value="access">HTTP access</option><option value="authentication">Authentication</option><option value="account">Account changes</option><option value="prediction">Predictions</option><option value="feedback">Feedback</option><option value="model">Model changes</option><option value="export">Exports</option></select></label><button id="refresh-logs">Refresh log</button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Event</th><th>Actor</th><th>Details</th><th>HTTP</th></tr></thead><tbody id="log-rows"></tbody></table></div><div id="logs-pagination" class="pagination"></div></article>
+        </section>
+      </main>
+      <footer class="workspace-footer"><span>ModuleScope · Software Defect Assessment</span><span>Traceable models · Reviewed outcomes</span></footer>
+    </div>
+  </div>
+</body>
+</html>
