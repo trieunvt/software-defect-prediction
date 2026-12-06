@@ -1,0 +1,75 @@
+\chapter{Cơ sở thuật toán}
+\section{Cây quyết định và Random Forest}
+Cây quyết định chia không gian đầu vào bằng các điều kiện trên metrics.
+Tại một nút, độ hỗn tạp Gini cho hai lớp được viết:
+\[
+G=1-\sum_{k=0}^{1}p_k^2.
+\]
+Ở cấu hình có trọng số lớp, $p_k$ được tính từ trọng số của các mẫu.
+Một phép chia tốt làm giảm Gini có trọng số của hai nút con.
+
+Random Forest huấn luyện nhiều cây trên các mẫu bootstrap. Tại mỗi lần tìm
+phép chia, cây chỉ xét một tập con đặc trưng ngẫu nhiên. Hai nguồn ngẫu nhiên
+này giúp các cây có khác biệt, từ đó giảm phụ thuộc vào một cây đơn lẻ.
+scikit-learn lấy trung bình xác suất từ các cây:
+\[
+\widehat p(y=1\mid x)=\frac{1}{T}\sum_{t=1}^{T}\widehat p_t(y=1\mid x),
+\qquad
+\widehat y=\mathbf{1}[\widehat p\geq 0{,}5].
+\]
+Xác suất ở một lá phản ánh tỷ lệ lớp theo trọng số của mẫu đi tới lá.
+Giá trị $\widehat p$ là đầu ra của model; project chưa kiểm định hiệu chỉnh
+xác suất nên không xem đây là xác suất rủi ro đã được hiệu chuẩn ngoài thực tế.
+
+\begin{table}[H]\centering\small
+\caption{Cấu hình baseline được triển khai.}\label{tab:parameters}
+\begin{tabularx}{\linewidth}{p{4.1cm}Y}
+\toprule Tham số & Giá trị\\\midrule
+Số cây / độ sâu tối đa & 220 / 18\\
+Số mẫu tối thiểu tại lá & 2\\
+Tiêu chí chia / đặc trưng xét & Gini / \Code{sqrt}\\
+Bootstrap / số worker & Có / 1\\
+Trọng số lớp & \Code{balanced\_subsample}\\
+Seed / threshold & 261 / 0,5\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Với \Code{balanced\_subsample}, trọng số lớp được tính lại trong từng mẫu
+bootstrap, tỷ lệ nghịch với tần suất lớp:
+$w_k=N/(K N_k)$, với $K=2$.
+Cấu hình và ngưỡng được giữ cố định cho lần đánh giá này; không có bước chọn
+tham số dựa trên kết quả holdout.
+
+\clearpage
+\section{Giải thích dự đoán và theo dõi đầu vào}
+\textbf{Ảnh hưởng một metric.} Với module $x$, hệ thống thay riêng metric $j$
+bằng trung vị tham chiếu $m_j$ rồi tính:
+\[
+\Delta_j=\widehat p(x)-\widehat p(x_{j\leftarrow m_j}).
+\]
+UI biểu diễn $100\Delta_j$ bằng điểm phần trăm (pp). Giá trị dương nghĩa là
+đầu vào gốc cho xác suất cao hơn biến thể thay bằng trung vị. Phép thử này mô tả
+hành vi model, không xác định nguyên nhân hoặc vị trí lỗi. Các ảnh hưởng không
+cộng lại được; metrics tương quan có thể làm biến thể giả định thiếu thực tế.
+
+\textbf{Permutation importance.} Hệ thống đo mức giảm ROC-AUC khi xáo trộn
+từng metric trên một tập tham chiếu cố định, phân tầng, gồm 128 mẫu và hai lần
+lặp. Khi nhiều metrics tương quan, thông tin thay thế giữa chúng có thể làm
+ảnh hưởng riêng bị che khuất. Tập tham chiếu có thể trùng tập train của model
+được upload, nên biểu đồ này không thay thế đánh giá độc lập.
+
+\textbf{Phân bố đầu vào.} Mỗi metric có các khoảng cố định từ phân vị tham
+chiếu, kèm khoảng ngoài miền. Hệ thống so tỷ lệ ở từng khoảng bằng PSI:
+\[
+\mathrm{PSI}=\sum_b (c_b-r_b)\ln\frac{c_b}{r_b}.
+\]
+$r_b$ và $c_b$ lần lượt là tỷ lệ tham chiếu và tỷ lệ đầu vào hiện tại.
+Giá trị tỷ lệ được chặn dưới ở $10^{-6}$ để tránh chia cho 0.
+UI chỉ tính PSI khi có ít nhất 30 đầu vào; mức 0,2 dùng để gợi ý kiểm tra.
+PSI không dùng nhãn và không tự chứng minh chất lượng dự đoán suy giảm.
+
+\section{Cơ sở lựa chọn}
+Random Forest phù hợp với dữ liệu bảng có quan hệ phi tuyến và không yêu cầu
+chuẩn hóa thang đo để tìm phép chia. Lựa chọn này vẫn cần được đánh giá bằng
+metrics của lớp lỗi. EDA cho thấy nhiều metrics tương quan và phân bố lệch;
+đó là đặc điểm cần báo cáo, không phải bằng chứng bảo đảm model đạt chất lượng cao.

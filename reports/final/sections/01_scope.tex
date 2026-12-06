@@ -1,0 +1,32 @@
+\chapter{Bài toán và stakeholders}
+\section{Mục tiêu}
+Bài toán đặt ra là ước lượng một module có lỗi hay không từ các thông số cấu
+trúc mã nguồn. Trong phạm vi JM1, mỗi dòng biểu diễn một module với 21 metrics
+và nhãn \Code{defects}. Hệ thống trả nhãn Clean/Defective cùng xác suất ước lượng
+để hỗ trợ sắp xếp ưu tiên kiểm thử.
+
+Đầu vào là metrics đã đo bằng công cụ phân tích tĩnh. Việc trích xuất trực tiếp
+từ mã nguồn C, quét Pull Request và tích hợp CI chưa nằm trong chức năng đã triển
+khai. Một dự đoán Clean không chứng nhận module hoàn toàn không có lỗi.
+
+\section{Các bên liên quan và lợi ích}
+\begin{table}[H]\centering\small
+\caption{Stakeholders, công việc và lợi ích dự kiến.}\label{tab:stakeholders}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.8cm}YY}
+\toprule Đối tượng & Công việc & Lợi ích\\\midrule
+User: lập trình viên, kỹ sư kiểm thử & Nhập metrics/CSV, xem kết quả và xác nhận bằng quan sát thực tế. & Có danh sách module cần xem xét trước; tra cứu được đầu vào và model của từng lần đánh giá.\\
+Data Scientist & Phân tích dữ liệu, train offline, theo dõi và thay model. & Theo dõi feedback theo version, xuất dữ liệu và phục hồi model khi cần.\\
+Admin & Quản lý tài khoản, quyền truy cập và log. & Kiểm soát người dùng và truy vết hoạt động vận hành.\\
+Nhóm phát triển/QA & Dùng kết quả trong kế hoạch review và kiểm thử. & Có thêm tín hiệu rủi ro bên cạnh test case và đánh giá chuyên môn.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Các lợi ích về tiết kiệm thời gian và chi phí là mục tiêu ứng dụng, chưa được
+đo bằng khảo sát người dùng hoặc một thử nghiệm vận hành có nhóm đối chứng.
+
+\section{Phạm vi sản phẩm}
+ModuleScope cung cấp giao diện web nền trắng, phân quyền theo phiên đăng nhập,
+dự đoán thật từ scikit-learn và lưu dữ liệu cục bộ. Chức năng nhập CSV giảm thao
+tác lặp; giải thích metrics hỗ trợ đọc kết quả; quản lý version cho phép kiểm
+định, kích hoạt riêng và rollback. Các chức năng này tạo một chu trình từ dự
+đoán, phản hồi đến cập nhật model có thể trình diễn và kiểm tra lại.

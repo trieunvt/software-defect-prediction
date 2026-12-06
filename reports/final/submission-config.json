@@ -1,0 +1,27 @@
+{
+  "title": "Dự đoán lỗi phần mềm",
+  "system": "ModuleScope",
+  "group": "8",
+  "code_ref": "v1.1.0",
+  "advisor": "Assoc. Prof. Quan Thanh Tho",
+  "month": 12,
+  "year": 2026,
+  "drive_url": "",
+  "youtube_url": "",
+  "members": [
+    {
+      "name": "Nguyen Tran Phuoc",
+      "student_id": "2470576",
+      "email": "ntphuoc.sdh242@hcmut.edu.vn",
+      "phone": "0328063861",
+      "zalo": "0328063861"
+    },
+    {
+      "name": "Nguyen Vo Thai Trieu",
+      "student_id": "2470577",
+      "email": "nvttrieu.sdh242@hcmut.edu.vn",
+      "phone": "0345617280",
+      "zalo": "0345617280"
+    }
+  ]
+}

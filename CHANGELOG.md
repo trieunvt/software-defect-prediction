@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 - 2026-12-07
+
+- Add the executed JM1 EDA notebook, reusable analysis functions and table/figure exports.
+- Provide a constrained analysis environment and a Docker option for reproduction.
+- Add the final scientific report, contact details, link templates and reproduction manuals.
+- Build the submission dataset, baseline model, evaluation and documents from source.
+- Audit the materials twice, including clean-source reproduction and 70 passing tests.
+
 ## 1.0.1 - 2026-12-07
 
 - Constrain the Python 3.11 dependencies used for Docker and baseline reproduction.

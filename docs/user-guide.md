@@ -24,7 +24,7 @@ Overview lists a result-independent sample under Review requested. Data Scientis
 
 As Data Scientist, select a model version on Performance and refresh the report. From/To filters use UTC. Group by Week or Month to inspect prediction counts, reviewed counts, coverage and F1.
 
-A period/version needs five reviews for F1. Input distribution changes uses all predictions of the selected version, including unreviewed inputs; PSI needs 30 inputs. With All model versions selected, the distribution panel uses the active model. A single period produces one chart point.
+A period/version needs five reviews to appear on the F1 chart. The table still shows metrics for smaller samples and marks them Small sample. Input distribution changes uses all predictions of the selected version, including unreviewed inputs; PSI needs 30 inputs. With All model versions selected, the distribution panel uses the active model. A single period produces one chart point.
 
 ## Validate, activate and restore
 

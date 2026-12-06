@@ -1,0 +1,105 @@
+\chapter{Dữ liệu và EDA}
+\section{Nguồn và cấu trúc}
+Project dùng CSV JM1 trong bộ dữ liệu do người học tải từ Kaggle, kèm ghi chú
+nguồn NASA/PROMISE. Dữ liệu có \RawRows{} dòng, 21 metrics và nhãn nhị phân
+\Code{defects}. Nhãn True nghĩa là module có lỗi được ghi nhận.
+
+Bốn metrics đầu thuộc nhóm McCabe: \Code{loc}, \Code{v(g)}, \Code{ev(g)},
+\Code{iv(g)}. Nhóm Halstead có \Code{n, v, l, d, i, e, b, t}.
+Chín cột còn lại là số dòng code/comment/blank, số toán tử/toán hạng và
+\Code{branchCount}. Thứ tự cột được giữ nguyên trong train và inference.
+
+\section{Kiểu dữ liệu, thiếu và lặp}
+Năm cột \Code{uniq\_Op}, \Code{uniq\_Opnd}, \Code{total\_Op},
+\Code{total\_Opnd}, \Code{branchCount} có ký tự \Code{?}.
+Sau chuyển số, mỗi cột có 5 giá trị thiếu nhưng cùng nằm trên 5 dòng;
+không cộng thành 25 dòng thiếu.
+
+\begin{table}[H]\centering\small
+\caption{Chất lượng dữ liệu ở bước EDA trên dữ liệu gốc.}\label{tab:raw-quality}
+\begin{tabularx}{\linewidth}{Yp{2.7cm}}
+\toprule Đại lượng & Số lượng\\\midrule
+Dòng gốc & \RawRows\\
+Dòng có metrics thiếu sau chuyển số & 5\\
+Dòng lặp toàn bộ, gồm cả nhãn & \FullDuplicates\\
+Dòng lặp khi chỉ so 21 metrics & \FeatureDuplicates\\
+Nhóm vector có cả hai nhãn & \ConflictGroups\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Hai số đếm lặp trả lời hai câu hỏi khác nhau. Một vector xuất hiện với hai
+nhãn có thể không phải bản sao toàn dòng. Số nhóm mâu thuẫn 88 cũng khác số
+dòng thuộc các nhóm đó, là 889 sau bước loại dòng không hợp lệ.
+Các đại lượng này không được trừ riêng rẽ khỏi tập gốc.
+
+EDA được đưa vào \Code{notebooks/jm1\_eda.ipynb}, theo các mục 2.1-2.8 của
+notebook được cung cấp. Bản tích hợp đọc dataset local, tái tạo bảng và hình;
+số liệu train/test của báo cáo lấy từ pipeline đã triển khai.
+
+\clearpage
+\section{Phân bố nhãn và thay đổi sau làm sạch}
+\Figure{0.29\textheight}{eda_target_distribution.png}{Phân bố nhãn trên toàn bộ dữ liệu gốc.}
+Dữ liệu gốc có \RawClean{} mẫu Clean và \RawDefective{} mẫu Defective;
+tỷ lệ lỗi là \RawDefectFraction{}. Lớp không lỗi chiếm đa số nên chỉ nhìn
+accuracy dễ bỏ qua khả năng nhận ra module lỗi.
+
+Sau làm sạch, tập train/holdout dùng chung một quần thể gồm
+\CleanClean{} vector Clean và \CleanDefective{} vector Defective,
+tương ứng tỷ lệ lỗi \CleanDefectFraction{}.
+Lọc nhãn mâu thuẫn và vector lặp làm thay đổi quần thể đánh giá.
+Vì vậy tỷ lệ lỗi của dữ liệu gốc không được dùng thay tỷ lệ của tập đã làm sạch.
+
+\begin{table}[H]\centering\small
+\caption{Trung vị một số metrics theo nhãn trên dữ liệu EDA.}\label{tab:medians}
+\begin{tabularx}{\linewidth}{Yrr}
+\toprule Metric & Clean & Defective\\\midrule
+\MedianRows
+\bottomrule
+\end{tabularx}
+\end{table}
+Trung vị \Code{loc} tăng từ 20 lên 45, \Code{v(g)} từ 3 lên 6 và
+\Code{n} từ 43 lên 96 ở lớp lỗi. Ngược lại, trung vị của \Code{l} thấp hơn.
+Đây là khác biệt mô tả giữa hai lớp, chưa đủ để đặt ngưỡng an toàn cho từng metric.
+
+\clearpage
+\section{Thống kê và phân bố đặc trưng}
+\Figure{0.36\textheight}{report_distributions.png}{Bốn metrics đại diện: giá trị gốc ở hàng trên và log1p ở hàng dưới.}
+Phần lớn metrics có đuôi phải dài; giá trị trung bình có thể bị kéo lên bởi
+một số module lớn. Đồ thị log1p giúp nhìn vùng có nhiều quan sát hơn.
+Project chỉ dùng phép đổi này để vẽ, còn Random Forest nhận 21 giá trị gốc.
+
+\begin{table}[H]\centering\small
+\caption{Thống kê mô tả các metrics đại diện, tính trên các giá trị có sẵn.}\label{tab:descriptive}
+\begin{tabularx}{\linewidth}{Yrrrr}
+\toprule Metric & Trung bình & Trung vị & Lớn nhất & Skew\\\midrule
+\DescriptiveRows
+\bottomrule
+\end{tabularx}
+\end{table}
+Các giá trị lớn không bị loại chỉ vì nằm xa trung vị. Việc bỏ outlier tùy ý
+có thể xóa chính những module phức tạp cần kiểm thử. Cấu hình hiện tại giữ
+các giá trị hợp lệ và báo khoảng tham chiếu trên UI.
+Bảng đầy đủ cho 21 metrics được xuất thành CSV để đối chiếu.
+
+\clearpage
+\section{Khác biệt theo lớp và tương quan}
+\Figure{0.25\textheight}{report_boxplots.png}{Phân bố log1p theo lớp; điểm ngoại lệ được ẩn trên hình nhưng vẫn giữ trong dữ liệu.}
+\begin{figure}[H]\centering
+\begin{minipage}{0.54\linewidth}\centering
+\includegraphics[width=\linewidth,height=.30\textheight,keepaspectratio]{report_correlation.png}
+\end{minipage}\hfill
+\begin{minipage}{0.43\linewidth}\centering\small
+Có \CorrelatedPairs{} cặp metrics với $|\rho|>0{,}9$.
+Cặp \Code{e}/\Code{t} gần bằng 1; \Code{n}/\Code{v} cũng tương quan rất mạnh.
+
+Tương quan với nhãn nhỏ hơn nhiều:
+\Code{loc} khoảng 0,296, \Code{iv(g)} 0,243 và \Code{v(g)} 0,239.
+\Code{l} có tương quan âm khoảng $-0{,}195$.
+\end{minipage}
+\caption{Spearman trên một nhóm metrics đại diện và nhãn defects.}\label{fig:correlation}
+\end{figure}
+Spearman đo quan hệ thứ hạng và dùng các cặp quan sát có đủ dữ liệu.
+Tương quan không xác lập quan hệ nhân quả. Nhiều metrics cùng mang thông tin
+gần nhau, nên không diễn giải một thanh importance nhỏ thành bằng chứng rằng
+metric đó không liên quan. Heatmap đủ 22 cột và bảng các cặp tương quan cao
+được lưu cùng kết quả EDA.
