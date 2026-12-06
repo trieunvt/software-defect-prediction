@@ -56,6 +56,12 @@ The command uses your host UID/GID so the exported files remain writable on Ubun
 
 Confusion matrix: `[[1249, 115], [271, 112]]` for clean/defective class order. See the [dataset record](dataset-training.md) for cleaning details and interpretation.
 
+## Verification record
+
+The Python 3.11 constrained image was built from the source repository. All 70 API/launcher tests passed on a clean Git export. A fresh workspace returned readiness 503 before initialization and 200 after training and setup.
+
+Baseline metrics matched the reference values, and demo CSV generation matched the versioned fixtures byte-for-byte. Chromium checks covered prediction, feedback, history, CSV export/import, explanations, monitoring, model activation/rollback, account management and password changes. The report rebuilt with 13 pages, including 10 content pages.
+
 ## Demo and verification
 
 Generate model upload inputs without changing the active model:

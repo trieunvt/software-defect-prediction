@@ -28,6 +28,8 @@ The service binds to 127.0.0.1:8000. Place an HTTPS reverse proxy in front of it
 
 The container runs as UID 10001, with one Uvicorn worker, dropped Linux capabilities and no-new-privileges. Keep the single worker: sessions and file locks are process-local. The named volume workspace-data persists runtime records, credentials, active models and model archives across container replacement.
 
+When moving an existing workspace to another directory, retain its Compose project name through `COMPOSE_PROJECT_NAME` in the local `.env` file. Check `docker compose ps` before starting it. This keeps the same named volume; changing only the source directory does not migrate data into a differently named volume.
+
 ## Health and operations
 
 - GET /api/health: process liveness, HTTP 200 while the application is running.
