@@ -1,0 +1,72 @@
+\chapter{Pipeline huấn luyện và triển khai}
+\section{Làm sạch và chia dữ liệu}
+Pipeline trong \Code{app/ml.py} kiểm tra schema, chuyển 21 metrics sang số,
+đổi nhãn thành 0/1, rồi loại các dòng không hữu hạn hoặc âm.
+Tiếp theo, mọi dòng trong nhóm có cùng đầu vào nhưng nhãn mâu thuẫn được loại;
+các vector còn lại được khử trùng lặp.
+\begin{table}[H]\centering\small
+\caption{Số dòng tại từng bước xử lý tuần tự.}\label{tab:cleaning}
+\begin{tabularx}{\linewidth}{Yrr}
+\toprule Bước & Loại thêm & Còn lại\\\midrule
+CSV gốc & 0 & \RawRows\\
+Thiếu/không hợp lệ & 5 & 10\,880\\
+Nhóm nhãn mâu thuẫn & 889 & 9\,991\\
+Vector lặp còn lại & 1\,260 & \CleanRows\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Không có vector trùng xuất hiện ở cả train và holdout sau cách xử lý này.
+Tuy nhiên, việc loại các nhóm nhãn mâu thuẫn thu hẹp quần thể;
+kết quả chỉ mô tả tập đã làm sạch, không suy rộng trực tiếp sang mọi module JM1.
+
+Tập được chia phân tầng 80/20, seed 261: \TrainRows{} mẫu train và
+\TestRows{} mẫu holdout. Model chỉ fit trên train. Không có bước chuẩn hóa,
+log1p hoặc tối ưu tham số trên holdout trong baseline này.
+EDA và biểu đồ theo nhãn được dùng để mô tả dữ liệu, không dùng chọn cấu hình.
+
+\section{Huấn luyện và xuất model}
+DS Workspace chạy notebook hoặc \Code{scripts/reproduce\_results.py}.
+Artifact chứa estimator, đúng thứ tự 21 feature keys, schema, threshold,
+thông tin dataset, seed, metrics và phân bố tham chiếu từ train.
+Kết quả xuất gồm \Code{evaluation.json}, \Code{confusion\_matrix.csv},
+\Code{environment.json} và \Code{jm1-candidate.pkl}.
+
+Các tham số được cố định để tái lập. Khi bổ sung feedback, CLI có thể gộp
+quan sát mới theo 21 đầu vào, ưu tiên review mới nhất rồi chia lại dữ liệu.
+Đây là thí nghiệm mới; không được dùng lại số liệu holdout cũ để mô tả model đã retrain.
+
+\clearpage
+\section{Từ artifact đến model phục vụ}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+ box/.style={draw=Frame,fill=Pale,align=center,font=\small,text width=3.5cm,minimum height=.85cm},
+ arr/.style={-{Latex[length=2mm]},draw=Brand},
+ node distance=.55cm]
+\node[box] (train) {Train offline và xuất bundle};
+\node[box,below=of train] (upload) {Upload and validate};
+\node[box,below=of upload] (pending) {Candidate validated\\Active giữ nguyên};
+\node[box,below=of pending] (activate) {Xác nhận Activate candidate};
+\node[box,below=of activate] (active) {Active mới; bản cũ vào archive};
+\node[box,right=1.4cm of active] (restore) {Restore this version\\Kiểm định lại rồi khôi phục};
+\draw[arr] (train) -- (upload);
+\draw[arr] (upload) -- (pending);
+\draw[arr] (pending) -- (activate);
+\draw[arr] (activate) -- (active);
+\draw[arr] (active.east) -- (restore.west);
+\draw[arr] (restore.south) -- ++(0,-.45) -| (active.south);
+\end{tikzpicture}
+\caption{Vòng đời kiểm định, kích hoạt và rollback model.}\label{fig:deployment}
+\end{figure}
+Upload \Code{.pkl} tối đa 50 MB tạo candidate chờ.
+Tiến trình riêng dùng restricted reader để kiểm tra schema, lớp 0/1,
+xác suất hữu hạn, tổng xác suất và các đầu vào batch/biên.
+Có 131 probes, ngân sách inference mặc định 2.000 ms;
+Linux áp giới hạn CPU 20 giây, wall time 40 giây và address space 2 GB.
+
+Candidate hợp lệ chưa thay active model. Khi người dùng xác nhận, hệ thống
+kiểm tra hash và expected version rồi cập nhật file/cache. Rollback kiểm định
+archive trước khi phục hồi version. Dự đoán cũ vẫn liên kết với model ban đầu.
+
+Giới hạn tiến trình và allowlist không tạo môi trường cô lập bảo mật hoàn chỉnh.
+Chỉ nhận pickle từ nguồn tin cậy. Kiểm định tương thích không chứng minh
+candidate tốt hơn model cũ; cần đánh giá chất lượng riêng trước khi triển khai.

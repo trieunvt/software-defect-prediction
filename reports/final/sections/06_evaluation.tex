@@ -1,0 +1,82 @@
+\chapter{Kết quả đánh giá}
+\section{Metrics và protocol}
+Lớp dương là Defective. TP/FP/FN/TN được xác định theo nhãn quan sát của
+holdout, không theo feedback demo. Các chỉ số ở ngưỡng 0,5:
+\[
+\mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},\quad
+\mathrm{Precision}=\frac{TP}{TP+FP},
+\]
+\[
+\mathrm{Recall}=\frac{TP}{TP+FN},\qquad
+F_1=\frac{2\,\mathrm{Precision}\,\mathrm{Recall}}
+{\mathrm{Precision}+\mathrm{Recall}}.
+\]
+ROC-AUC đánh giá khả năng xếp hạng qua các ngưỡng.
+Average Precision (AP) tóm tắt precision theo các mức tăng recall:
+\[
+\mathrm{AP}=\sum_n (R_n-R_{n-1})P_n.
+\]
+Hàm tính AP là \Code{average\_precision\_score}.
+Giá trị này không phải diện tích hình thang dưới đường precision-recall.
+
+\begin{table}[H]\centering
+\caption{Kết quả baseline trên \TestRows{} mẫu holdout.}\label{tab:metrics}
+\begin{tabularx}{\linewidth}{Yrr}
+\toprule Chỉ số & Random Forest & Luôn đoán Clean\\\midrule
+Accuracy & \Accuracy & \MajorityAccuracy\\
+Precision lớp lỗi & \Precision & 0\\
+Recall lớp lỗi & \Recall & 0\\
+F1 lớp lỗi & \FOne & 0\\
+ROC-AUC & \ROCAUC & 0,5\\
+Average Precision & \AP & \HoldoutDefectFraction\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Baseline so sánh luôn trả nhãn Clean và score hằng. Với lớp lỗi, precision
+được đặt bằng 0 khi không có dự đoán dương. Accuracy cao của baseline này
+đến từ mất cân bằng nhãn, không phản ánh khả năng phát hiện lỗi.
+
+\begin{table}[H]\centering
+\caption{Confusion matrix của Random Forest; dòng là nhãn thực tế.}\label{tab:confusion}
+\begin{tabular}{lrr}
+\toprule & Dự đoán Clean & Dự đoán Defective\\\midrule
+Thực tế Clean & \TN & \FP\\
+Thực tế Defective & \FN & \TP\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Diễn giải kết quả}
+Model tìm được \TP{} trong \DefectSupport{} module lỗi của holdout,
+đồng thời cảnh báo nhầm \FP{} module Clean.
+Có \FN{} module lỗi bị bỏ sót. Với precision \Precision{},
+một cảnh báo vẫn cần được xác minh bằng test case hoặc review.
+Recall \Recall{} cho thấy model hiện tại chưa phù hợp làm bước chặn lỗi duy nhất.
+
+Accuracy \Accuracy{} thấp hơn \MajorityAccuracy{} của cách luôn đoán Clean,
+trong khi F1 của lớp lỗi cao hơn 0. Hai quan sát này cần được trình bày cùng
+nhau: model có nhận ra một phần lỗi, nhưng còn đánh đổi giữa cảnh báo nhầm
+và bỏ sót. Không có bằng chứng từ lần đánh giá này để kết luận tiết kiệm
+chi phí hoặc cải thiện chất lượng phần mềm ở một dự án khác.
+
+\section{Tách holdout, importance và feedback}
+Holdout được giữ riêng khi fit model và chỉ dùng báo cáo baseline đã cố định.
+Biểu đồ permutation importance trên UI dùng tập tham chiếu 128 mẫu riêng cho
+mục đích giải thích, có thể giao với train; không lấy điểm ở đó làm kết quả
+holdout của model upload.
+
+Performance trên web sử dụng các dự đoán được người dùng review. Dữ liệu chưa
+review không tạo nhãn thực tế. Các ví dụ JM1 được dùng để trình diễn thao tác,
+không tạo thêm bằng chứng chất lượng độc lập với dataset.
+
+\section{Giới hạn của thực nghiệm}
+Dữ liệu thuộc một nguồn JM1; chưa đánh giá khả năng chuyển sang dự án khác.
+Loại nhãn mâu thuẫn và khử lặp trước chia tập giảm rò rỉ do vector lặp,
+nhưng cũng thay đổi quần thể so với dữ liệu gốc.
+
+Baseline chưa có cross-validation để chọn model, chưa hiệu chỉnh xác suất
+và chưa tối ưu threshold theo chi phí FN/FP. Các việc đó cần dùng phần train
+hoặc một validation set riêng và giữ một test set cuối để đánh giá.
+Không dùng F1 holdout hiện tại làm mục tiêu thử ngưỡng nhiều lần rồi báo cáo
+như một lần kiểm tra độc lập.

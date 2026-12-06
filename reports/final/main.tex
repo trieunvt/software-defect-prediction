@@ -1,0 +1,126 @@
+\documentclass[12pt,a4paper]{report}
+\pdfminorversion=7
+\usepackage[T5]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[vietnamese]{babel}
+\usepackage[a4paper,margin=2.4cm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,graphicx,float,booktabs,tabularx,array,xcolor,enumitem}
+\usepackage{setspace,titlesec,fancyhdr,caption,microtype,tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[unicode]{hyperref}
+\definecolor{Brand}{HTML}{255776}
+\definecolor{Pale}{HTML}{F0F4F6}
+\definecolor{Frame}{HTML}{B9C6CE}
+\hypersetup{colorlinks=true,linkcolor=Brand,urlcolor=Brand,pdftitle={Dự đoán lỗi phần mềm - Báo cáo cuối kỳ},pdfauthor={Nguyen Tran Phuoc; Nguyen Vo Thai Trieu}}
+\pdfinclusioncopyfonts=1
+\setstretch{1.05}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlist{nosep,leftmargin=1.5em}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\chapter}[display]{\Large\bfseries\color{Brand}}{CHƯƠNG \thechapter}{.25em}{}
+\titlespacing*{\chapter}{0pt}{-8pt}{12pt}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ModuleScope}
+\fancyhead[R]{\small Báo cáo cuối kỳ}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\setcounter{tocdepth}{1}
+\graphicspath{{../../analysis/outputs/figures/}{../images/ui/current/}}
+\newcommand{\Code}[1]{\texttt{\small #1}}
+\newcommand{\Figure}[3]{\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=#1,keepaspectratio]{#2}\caption{#3}\end{figure}}
+\input{generated/information}
+\input{generated/results}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\centering
+{\small VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY\\
+HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY\\
+FACULTY OF COMPUTER SCIENCE AND ENGINEERING\par}
+\vspace{10pt}
+\includegraphics[width=2.2cm]{assets/university-logo.png}\par
+\vspace{12pt}
+{\large Intelligent System\par}
+\vspace{12pt}
+{\Large\bfseries BÁO CÁO CUỐI KỲ\par}
+\vspace{10pt}
+{\LARGE\bfseries DỰ ĐOÁN LỖI PHẦN MỀM\par}
+\vspace{8pt}
+{\large Phân tích dữ liệu JM1 và hệ thống ModuleScope\par}
+\vspace{12pt}
+Nhóm 8\\
+Giảng viên hướng dẫn: Assoc. Prof. Quan Thanh Tho
+\vspace{15pt}
+\begin{tabularx}{\linewidth}{p{3cm}Y}
+\toprule
+Drive bàn giao & \DriveDisplay\\
+Video demo & \YouTubeDisplay\\
+\bottomrule
+\end{tabularx}
+\vspace{15pt}
+\begin{tabularx}{\linewidth}{Yp{2.3cm}}
+\toprule Sinh viên & MSSV\\\midrule
+\StudentRows
+\bottomrule
+\end{tabularx}
+\vfill
+Thành phố Hồ Chí Minh, tháng 12 năm 2026
+\end{titlepage}
+\hypersetup{pageanchor=true}
+\pagenumbering{roman}
+\chapter*{Tóm tắt}
+ModuleScope hỗ trợ ưu tiên kiểm thử module phần mềm bằng dự đoán nhị phân
+từ 21 thông số JM1. Hệ thống có ba vai trò: User thực hiện đánh giá và phản hồi;
+Data Scientist theo dõi, xuất dữ liệu và quản lý model; Admin quản lý tài khoản
+và nhật ký. Mỗi dự đoán lưu đầu vào, xác suất, ngưỡng và phiên bản model.
+
+EDA được tái lập từ phần phân tích trong notebook được cung cấp. Dữ liệu gốc có
+\RawRows{} dòng; năm dòng thiếu giá trị số, nhiều vector lặp và 88 nhóm đầu vào
+mang cả hai nhãn. Sau quy trình làm sạch của ứng dụng, còn \CleanRows{} vector
+nhất quán. Baseline Random Forest được huấn luyện trên \TrainRows{} mẫu và
+đánh giá trên \TestRows{} mẫu holdout độc lập về vector đầu vào.
+
+Ở ngưỡng 0,5, accuracy đạt \Accuracy{}, precision \Precision{}, recall \Recall{}
+và F1 \FOne{}. Accuracy thấp hơn baseline luôn đoán Clean (\MajorityAccuracy{}).
+Model phát hiện được \TP{} module lỗi nhưng bỏ sót \FN{} module lỗi.
+Kết quả này cho thấy khả năng sàng lọc còn hạn chế; cảnh báo cần đi cùng bằng
+chứng kiểm thử và review.
+
+Báo cáo trình bày stakeholders, lý thuyết thuật toán, kiến trúc, EDA, tiền xử lý,
+pipeline train/deploy và kết quả đánh giá. Manuals đi kèm hướng dẫn chạy lại
+EDA, huấn luyện, xuất metrics, kiểm thử, demo và biên dịch tài liệu.
+\begin{table}[H]\centering\small
+\caption{Các thành phần bàn giao.}
+\begin{tabularx}{\linewidth}{p{3cm}Y}
+\toprule Thành phần & Nội dung\\\midrule
+Dataset & CSV JM1, ghi chú nguồn và checksum.\\
+Code & Mã nguồn, hai notebook, bộ kiểm thử và cấu hình môi trường.\\
+Manuals & Lệnh tái lập, kết quả cần đối chiếu và hướng dẫn thao tác UI.\\
+Báo cáo & Nội dung khoa học, kết quả thực nghiệm và các giới hạn.\\
+Video & Demo tính năng chính, truy cập qua liên kết ở đầu báo cáo.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\clearpage
+\begingroup
+\setlength{\parskip}{0pt}
+\small
+\tableofcontents
+\endgroup
+\clearpage
+\pagenumbering{arabic}
+\input{sections/01_scope}
+\input{sections/02_theory}
+\input{sections/03_design}
+\input{sections/04_data_eda}
+\input{sections/05_pipeline}
+\input{sections/06_evaluation}
+\input{sections/07_validation}
+\input{sections/08_conclusion}
+\label{final-content-end}
+\end{document}

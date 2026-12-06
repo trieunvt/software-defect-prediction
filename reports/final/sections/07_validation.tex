@@ -1,0 +1,28 @@
+\chapter{Kiểm chứng hệ thống và giao diện}
+\section{Các luồng được kiểm tra}
+Bộ kiểm thử tự động có 70 trường hợp, kiểm tra đăng nhập, phân quyền,
+owner của history/feedback, khóa tài khoản, xuất CSV, kiểm định model,
+kích hoạt/rollback, restart persistence, CSV commit và monitoring.
+Các kiểm thử ghi vào thư mục tạm, không bổ sung dữ liệu vào workspace người dùng.
+
+Trên Chromium, luồng User chạy dự đoán, phản hồi, lịch sử và CSV;
+Data Scientist xem biểu đồ, xuất dữ liệu, từ chối file lỗi, kích hoạt candidate
+hợp lệ rồi rollback; Admin tạo, sửa, khóa tài khoản và đổi mật khẩu.
+Instance trắng trả readiness 503 trước setup, đạt 200 sau train/khởi tạo.
+Restart giữ active version, tài khoản, dự đoán và review.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.95\linewidth,trim=0bp 0bp 0bp 800bp,clip]{csv-completed.png}
+\caption{UI nhập CSV: lưu kết quả và mở lịch sử cá nhân.}\label{fig:ui-csv}
+\end{figure}
+CSV có bước preview và lỗi theo dòng/cột trước khi chạy.
+Model có bước kiểm định và xác nhận tách biệt.
+Kết quả hiển thị version và giải thích; các bảng monitoring hiển thị mức dữ
+liệu đủ/thiếu cạnh các chỉ số.
+
+\section{Phạm vi bằng chứng}
+Kết quả test chứng minh các hợp đồng chức năng trong phạm vi đã kiểm tra.
+Ảnh UI dùng dữ liệu demo và có thể mang version khác baseline.
+Test chức năng, số liệu demo và chỉ số chất lượng holdout là ba loại bằng
+chứng riêng. Project chưa có đánh giá usability độc lập, thử tải nhiều người
+dùng hoặc triển khai công khai với domain/TLS.
