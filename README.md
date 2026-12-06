@@ -57,6 +57,8 @@ The [training notebook](notebooks/jm1_training.ipynb) explains preprocessing, tr
 
 For the audited Python 3.11 environment and baseline metrics, follow [Reproduce the JM1 results](docs/reproduction.md). It provides a single command that exports the model, metrics, confusion matrix and environment.
 
+The [EDA notebook](notebooks/jm1_eda.ipynb) covers the raw dataset, missing values, duplicates, distributions and correlations. It contains executed outputs. Install `requirements-analysis.txt` and run `scripts/reproduce_eda.py` to export its tables and figures, or `scripts/execute_eda_notebook.py` to execute every cell with a fresh kernel.
+
 On Model, upload a trusted bundle, inspect validation and explicitly activate it. Upload alone preserves the active version. Prediction history keeps its original model versions.
 
 ## Demo inputs
@@ -94,6 +96,7 @@ Browser screenshots go to the system temporary directory unless `--output` is su
 | `app/`, `static/` | Backend and web interface |
 | `data/downloads/` | JM1 CSV and source notes |
 | `notebooks/` | Training and evaluation workflow |
+| `analysis/` | Shared EDA functions and generated results |
 | `tests/`, `scripts/` | Automated checks and demo generation |
 | `docs/` | Specification, dataset record and operating guides |
 | `reports/` | LaTeX source and report images |
@@ -108,5 +111,6 @@ Local state uses `data/runtime/` and `models/`; Docker uses its persistent volum
 - [Reproduce training and evaluation](docs/reproduction.md)
 - [User guide](docs/user-guide.md)
 - [Report build](reports/README.md)
+- [Final submission manuals](docs/final-manuals.md)
 - [Development workflow](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)

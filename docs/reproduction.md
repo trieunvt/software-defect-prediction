@@ -77,6 +77,8 @@ Use the [user guide](user-guide.md) for CSV validation, prediction explanations,
 
 ## Reports and submission scope
 
-Build the progress report using [reports/README.md](../reports/README.md). It documents the UI, not the complete final scientific report. The [final requirements](project-final-requirements.txt) also require algorithm theory, system design, dataset/preprocessing, the training/deployment pipeline, evaluation, Drive/YouTube links and student contacts.
+The [final manuals](final-manuals.md) cover EDA, training, Docker, UI demo, verification and the final report build. Install `requirements-analysis.txt`, then run `scripts/reproduce_eda.py` and `scripts/execute_eda_notebook.py` to reproduce the EDA tables, figures and executed notebook.
+
+Build the reports using [reports/README.md](../reports/README.md). The final report covers the [final requirements](project-final-requirements.txt), including theory, design, EDA/preprocessing, training/deployment, metrics, links and contacts. The earlier progress report documents the UI.
 
 Local historical reports, review feedback and presentation notes are preserved in `reports/archive/`; local videos remain under `reports/outputs/`. These files are excluded from source exports. The current PDF is versioned at release tags. Generated models and experiment outputs remain outside Git and can be recreated with the commands above.
