@@ -55,6 +55,8 @@ The application receives measured metrics; it does not extract them from source-
 
 The [training notebook](notebooks/jm1_training.ipynb) explains preprocessing, training and holdout evaluation. Install `requirements-notebook.txt` to use Jupyter. Training and serving require scikit-learn 1.7.2.
 
+For the audited Python 3.11 environment and baseline metrics, follow [Reproduce the JM1 results](docs/reproduction.md). It provides a single command that exports the model, metrics, confusion matrix and environment.
+
 On Model, upload a trusted bundle, inspect validation and explicitly activate it. Upload alone preserves the active version. Prediction history keeps its original model versions.
 
 ## Demo inputs
@@ -103,6 +105,7 @@ Local state uses `data/runtime/` and `models/`; Docker uses its persistent volum
 - [Specification](docs/project_specs_group8.md)
 - [Architecture and requirement coverage](docs/implementation.md)
 - [Dataset and evaluation](docs/dataset-training.md)
+- [Reproduce training and evaluation](docs/reproduction.md)
 - [User guide](docs/user-guide.md)
 - [Report build](reports/README.md)
 - [Development workflow](CONTRIBUTING.md)
