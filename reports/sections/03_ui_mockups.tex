@@ -1,0 +1,142 @@
+\chapter{Giao diện và minh chứng cập nhật}
+\section{Đăng nhập, lịch sử và phản hồi}
+Sign in là điểm vào chung. User được đưa đến workspace cá nhân, còn
+Data Scientist và Admin có menu riêng theo tác vụ.
+\begin{figure}[H]\centering
+\Shot[40bp 240bp 40bp 150bp]{0.24\textheight}{current/sign-in.png}{(a) Sign in}
+\medskip
+\Shot[0bp 1040bp 0bp 0bp]{0.24\textheight}{current/history.png}{(b) My history}
+\caption{Điểm vào và lịch sử của User.}\label{fig:entry}
+\end{figure}
+My history có tìm kiếm, lọc và \Screen{Open} để xem kết quả, version,
+metrics và giải thích. User chỉ truy cập dữ liệu của mình.
+
+Feedback dùng \Screen{Correct}/\Screen{Incorrect}, ghi chú và
+\Screen{Save feedback}; có thể bổ sung khi đã đối chiếu với thực tế.
+Overview có \Screen{Review requested}: một phần bản ghi được chọn độc lập
+với nhãn dự đoán để nhắc rà soát. My account vẫn hỗ trợ đổi mật khẩu.
+
+\clearpage
+\section{Cải thiện 4: nhập nhiều module bằng CSV}
+Form nhập tay 21 metrics được giữ lại. Mục
+\Screen{Assess multiple modules from CSV} bổ sung mẫu 32 dòng JM1,
+\Screen{Preview CSV}, xác nhận chạy và tải kết quả.
+File tối đa 2 MB, 200 module, đúng 21 cột metrics; \code{source\_file} là cột tùy chọn.
+\begin{figure}[H]\centering
+\Shot[0bp 310bp 0bp 390bp]{0.20\textheight}{current/csv-invalid.png}{(a) Preview chỉ rõ dòng lỗi ở cột loc}
+\medskip
+\Shot[0bp 0bp 0bp 390bp]{0.40\textheight}{current/csv-completed.png}{(b) Hoàn tất 32 dự đoán và tải kết quả}
+\caption{CSV được kiểm tra trước khi tạo dự đoán.}\label{fig:csv}
+\end{figure}
+\textbf{Điểm khác trước:} người dùng đưa metrics từ công cụ đo vào CSV,
+không cần nhập lại từng module. Một dòng lỗi làm nút Run bị vô hiệu;
+Preview chưa ghi dự đoán. File hợp lệ chỉ chạy sau xác nhận, sau đó
+kết quả có xác suất, version và liên kết lịch sử.
+
+Hệ thống tiếp nhận metrics đã đo, chưa tự phân tích file mã nguồn \code{.c}.
+Nhãn quan sát trong tên ví dụ chỉ phục vụ đối chiếu, không tự tạo feedback.
+
+\clearpage
+\section{Cải thiện 1: giải thích một kết quả}
+Trước đây User chủ yếu thấy nhãn và xác suất. Mục
+\Screen{Which metrics changed this estimate?} bổ sung biểu đồ và bảng
+so sánh metrics của module với trung vị tham chiếu.
+\begin{figure}[H]\centering
+\Shot{0.59\textheight}{current/local-explanation.png}{}
+\caption{Ảnh hưởng của metrics đối với một dự đoán đã lưu.}\label{fig:local}
+\end{figure}
+Mỗi lần chỉ thay một metric bằng trung vị tham chiếu rồi tính lại xác suất.
+Biểu đồ hiển thị sáu ảnh hưởng nổi bật, dùng đơn vị điểm phần trăm (pp).
+Trong ví dụ, \code{loc} có giá trị 177 so với trung vị 28; hiệu ứng được
+hiển thị là 21,11 pp. Giải thích gắn với version của bản ghi.
+
+\textbf{Cách đọc:} đây là thay đổi giả định của đầu vào đối với model.
+Các ảnh hưởng không cộng được với nhau; metrics tương quan có thể tạo
+giả định thiếu thực tế. Biểu đồ không xác định vị trí hay nguyên nhân lỗi trong mã nguồn.
+
+\clearpage
+\section{Cải thiện 1 và 2: ảnh hưởng chung và kiểm định model}
+Data Scientist xem \Screen{Feature importance} trên trang Model.
+Biểu đồ đo mức giảm ROC-AUC khi xáo trộn từng metric trên tập tham chiếu
+cố định, giúp xem model đang phụ thuộc vào các nhóm thông tin nào.
+\begin{figure}[H]\centering
+\Shot{0.27\textheight}{current/global-importance.png}{(a) Feature importance của version đang xem}
+\medskip
+\Shot{0.25\textheight}{current/candidate-validation.png}{(b) Candidate và các kết quả kiểm định}
+\caption{Giải thích ở mức model và trạng thái trước kích hoạt.}\label{fig:validation}
+\end{figure}
+Đây là phép kiểm tra hành vi model; tập tham chiếu có thể trùng dữ liệu
+huấn luyện, nên không được xem là đánh giá chất lượng độc lập.
+
+\textbf{Thay đổi ở bước upload:} chọn \code{.pkl} tối đa 50 MB, xác nhận nguồn,
+bấm \Screen{Upload and validate}. Hệ thống kiểm tra cấu trúc,
+21 đầu vào, lớp dự đoán, xác suất và thời gian phản hồi. Candidate hợp lệ
+hiển thị \Screen{validated}; model đang hoạt động vẫn giữ nguyên.
+File bị từ chối có lý do để người dùng kiểm tra lại.
+
+\clearpage
+\section{Cải thiện 2: kích hoạt riêng và khôi phục phiên bản}
+Sau khi xem kết quả kiểm định, Data Scientist mới chọn
+\Screen{Activate candidate} và xác nhận. Phiên bản cũ chuyển vào
+\Screen{Archived versions}, có thể chọn \Screen{Restore this version}.
+\begin{figure}[H]\centering
+\begin{minipage}[t]{0.47\linewidth}\centering
+\includegraphics[width=\linewidth]{ui/current/model-activated.png}
+\par{\small (a) Sau kích hoạt candidate B}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}\centering
+\includegraphics[width=\linewidth]{ui/current/model-restored.png}
+\par{\small (b) Sau khôi phục version A}\par
+\end{minipage}
+\medskip
+\Shot{0.13\textheight}{current/archive.png}{(c) Phiên bản đã lưu và thao tác khôi phục}
+\caption{Kích hoạt và rollback là hai hành động có xác nhận.}\label{fig:rollback}
+\end{figure}
+\textbf{Cách kiểm tra:} ghi lại version A, upload file lỗi và xác nhận A không
+đổi. Upload candidate hợp lệ vẫn giữ A; chỉ sau Activate mới chuyển sang B.
+Restore A đưa hệ thống về version ban đầu. Các dự đoán cũ giữ version khi tạo,
+không bị gán lại theo model mới.
+
+Việc kiểm định chạy trong tiến trình riêng với giới hạn tài nguyên và thời gian.
+Đây chưa phải môi trường cô lập bảo mật hoàn chỉnh; artifact vẫn phải đến
+từ nguồn tin cậy. Kiểm định thành công chứng minh tương thích thao tác,
+chưa chứng minh candidate có chất lượng dự đoán cao hơn.
+
+\clearpage
+\section{Cải thiện 3: theo dõi theo thời gian và phân bố}
+Performance bổ sung bộ lọc version, khoảng ngày theo UTC và cách gom
+tuần/tháng. \Screen{Performance over time} đặt số dự đoán,
+số đã review và độ bao phủ cạnh F1, giúp thấy mức dữ liệu đang có.
+\begin{figure}[H]\centering
+\Shot{0.26\textheight}{current/trend.png}{(a) Diễn biến theo kỳ và version}
+\medskip
+\Shot{0.21\textheight}{current/drift-chart.png}{(b) Phân bố metric: tham chiếu và đầu vào đang xét}
+\medskip
+\Shot{0.10\textheight}{current/drift-table.png}{(c) Trung vị và chỉ số PSI của các metrics}
+\caption{Theo dõi hiệu năng và thay đổi đầu vào.}\label{fig:performance}
+\end{figure}
+F1 của một kỳ/version chỉ xuất hiện khi có ít nhất 5 review.
+\Screen{Input distribution changes} dùng mọi dự đoán thuộc version đang xét,
+kể cả chưa review; PSI cần ít nhất 30 đầu vào. Bộ chọn metric cho phép
+xem chi tiết hai phân bố; nguồn tham chiếu được ghi trên UI.
+
+Ảnh demo chỉ có dữ liệu một kỳ nên có một điểm. Timeline dùng ngày dự đoán
+và feedback mới nhất; không tái hiện trạng thái feedback tại từng thời điểm.
+PSI gợi ý thay đổi phân bố, không tự kết luận model suy giảm.
+
+\clearpage
+\section{Các chức năng quản trị và xuất dữ liệu}
+\begin{figure}[H]\centering
+\Shot{0.24\textheight}{current/accounts.png}{(a) Accounts của Admin}
+\medskip
+\Shot[0bp 1640bp 0bp 0bp]{0.32\textheight}{current/system-log.png}{(b) System log của Admin}
+\caption{Quản lý tài khoản và truy vết hoạt động.}\label{fig:admin}
+\end{figure}
+Accounts hỗ trợ tạo tài khoản, Edit thông tin/vai trò và Lock/Unlock.
+System log có lọc sự kiện, Refresh và phân trang để tra cứu các hoạt động
+đăng nhập, dự đoán, phản hồi, thay đổi model và quản trị.
+
+Data Scientist có \Screen{Dataset \& feedback} để xem dữ liệu đã review,
+\Screen{Export feedbacks.csv} và \Screen{Export full history}.
+Dữ liệu xuất giữ thông tin dự đoán, feedback và phiên bản để đối chiếu.
+Các chức năng này tiếp tục đáp ứng specs sau khi bổ sung bốn cải thiện.

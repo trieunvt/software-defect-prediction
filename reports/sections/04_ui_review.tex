@@ -1,0 +1,37 @@
+\chapter{Đối chiếu và kết quả rà soát}
+\section{Bao phủ yêu cầu chức năng}
+\begin{table}[H]\centering\small
+\caption{Đối chiếu với tám yêu cầu chức năng trong specs.}\label{tab:coverage}
+\begin{tabularx}{\linewidth}{p{1.25cm}Yp{2.05cm}}
+\toprule Mã & Chức năng trong bản cập nhật & Trang\\\midrule
+FR-01 & Accounts: tạo, sửa, phân quyền, khóa/mở khóa. & 9\\
+FR-02 & System log: tra cứu, lọc, phân trang sự kiện. & 9\\
+FR-03 & Performance: chỉ số, timeline và lọc version. & 8\\
+FR-04 & Model: kiểm định, kích hoạt, lưu và khôi phục. & 6-7\\
+FR-05 & Dataset \& feedback: xuất feedback và lịch sử CSV. & 9\\
+FR-06 & Nhập 21 metrics hoặc CSV; trả nhãn và xác suất. & 4\\
+FR-07 & Correct/Incorrect, ghi chú và lưu feedback. & 3\\
+FR-08 & My history: tra cứu và mở chi tiết cá nhân. & 3, 5\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Kiểm tra bốn cải thiện}
+\begin{enumerate}[leftmargin=1.6em,itemsep=0.2em,topsep=0.2em]
+\item \textbf{Giải thích:} mở một dự đoán để xem metrics và pp; đăng nhập
+Data Scientist để xem Feature importance theo version.
+\item \textbf{Quản lý model:} file lỗi bị từ chối; candidate hợp lệ chưa tự
+kích hoạt; xác nhận đổi A sang B rồi Restore về A.
+\item \textbf{Theo dõi:} chọn đúng version, có 32 dự đoán và ít nhất 5 feedback;
+đổi Week/Month, xem F1, độ bao phủ và phân bố đầu vào.
+\item \textbf{CSV:} Preview file lỗi cho biết dòng/cột và chặn Run;
+file hợp lệ tạo 32 kết quả, tải được CSV và mở lại trong lịch sử.
+\end{enumerate}
+Bộ kiểm thử bản cập nhật đã đạt 70/70 tests. Các luồng trong bộ ảnh mới đã
+được chạy trên Chromium với dữ liệu demo riêng. Đây là kiểm tra chức năng;
+số liệu demo không dùng để kết luận chất lượng mô hình.
+
+\section{Kết luận tiến độ}
+Bốn hạn chế đã có thay đổi để trình diễn trên web; tám yêu cầu chức năng
+được giữ lại. Kịch bản đi kèm ghi thao tác kiểm tra cho video.
+Phần tiếp theo cần phản hồi người dùng và đánh giá model trên dữ liệu độc lập.

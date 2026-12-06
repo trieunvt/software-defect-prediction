@@ -1,0 +1,44 @@
+\chapter{Điều hướng và bố cục}
+\section{Điều hướng theo công việc}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+box/.style={draw=Frame,fill=Pale,align=center,font=\small,text width=3.65cm,minimum height=0.8cm},
+arr/.style={-{Latex[length=2mm]},draw=Brand},
+node distance=0.45cm and 0.65cm]
+\node[box,text width=2.6cm] (login) {Sign in};
+\node[box,below=of login] (user) {\textbf{User}\\Overview\\New prediction\\My history};
+\node[box,left=of user] (admin) {\textbf{Admin}\\Accounts\\System log};
+\node[box,right=of user] (ds) {\textbf{Data Scientist}\\Performance\\Model\\Dataset \& feedback};
+\draw[arr] (login) -- (user);
+\draw[arr] (login.west) -| (admin.north);
+\draw[arr] (login.east) -| (ds.north);
+\end{tikzpicture}
+\caption{Menu theo vai trò; My account và Sign out dùng chung.}\label{fig:sitemap}
+\end{figure}
+\textbf{User:} nhập một module hoặc tải CSV, xem trước dữ liệu, chạy dự đoán,
+mở giải thích rồi lưu feedback. Các kết quả được lưu trong My history.
+
+\textbf{Data Scientist:} xem Performance và xuất dữ liệu; tại Model,
+đi theo thứ tự kiểm định, xem candidate, kích hoạt. Archived versions
+cho phép quay về phiên bản trước.
+
+\section{Bố cục và phản hồi thao tác}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=0.58cm,font=\small]
+\draw[Frame] (0,0) rectangle (14,5.7);
+\fill[Pale] (0.02,0.02) rectangle (2.6,5.68);
+\draw[Frame] (2.6,0) -- (2.6,5.7);
+\draw[Frame] (2.6,4.8) -- (14,4.8);
+\node[align=center] at (1.3,3.5) {ModuleScope\\Menu vai trò};
+\node[anchor=west] at (3,5.25) {Workspace / Trang hiện tại};
+\draw[Frame] (3,0.7) rectangle (9.4,4.3);
+\node[align=center] at (6.2,2.5) {Dữ liệu đầu vào / bảng xem trước\\Lỗi tại dòng và trường tương ứng\\Nút hành động có xác nhận};
+\draw[Frame] (9.8,0.7) rectangle (13.5,4.3);
+\node[align=center] at (11.65,2.5) {Kết quả\\Version và thời điểm\\Giải thích / feedback};
+\end{tikzpicture}
+\caption{Khung thông tin của trang làm việc trên web.}\label{fig:wire-workspace}
+\end{figure}
+Nền trắng, viền mảnh và màu xanh trầm giúp phân tách nội dung.
+Trạng thái luôn có chữ kèm màu. Lỗi CSV chỉ rõ dòng/cột; model được kiểm định
+vẫn chờ xác nhận kích hoạt. Khi thiếu dữ liệu đánh giá, UI ghi lý do thay
+vì trình bày một chỉ số chưa đủ cơ sở.
