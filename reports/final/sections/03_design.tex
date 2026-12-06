@@ -1,0 +1,68 @@
+\chapter{Thiết kế hệ thống}
+\section{Kiến trúc tổng thể}
+Trình duyệt gửi HTTP request đến FastAPI. API kiểm tra phiên đăng nhập, vai trò
+và dữ liệu, sau đó gọi model đang nạp trong bộ nhớ. Dữ liệu nghiệp vụ được lưu
+bằng file cục bộ; DS Workspace huấn luyện model riêng với luồng web.
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+ box/.style={draw=Frame,fill=Pale,align=center,font=\small,text width=4cm,minimum height=1.05cm},
+ arr/.style={-{Latex[length=2mm]},draw=Brand},
+ node distance=.7cm and 1.0cm]
+\node[box] (browser) {Trình duyệt\\User / Data Scientist / Admin};
+\node[box,below=of browser] (api) {FastAPI\\Session, quyền, kiểm tra đầu vào};
+\node[box,left=of api,text width=3.6cm] (model) {Model trong bộ nhớ\\21 metrics $\to$ xác suất};
+\node[box,right=of api,text width=3.6cm] (store) {Lưu trữ cục bộ\\Users, history, reviews, logs};
+\node[box,below=of api] (registry) {Model registry\\Candidate, active, archive};
+\node[box,below=of registry] (ds) {DS Workspace\\EDA, train, đánh giá, xuất .pkl};
+\draw[arr] (browser) -- node[right,font=\footnotesize]{HTTP} (api);
+\draw[arr] (api) -- (model);
+\draw[arr] (api) -- (store);
+\draw[arr] (api) -- (registry);
+\draw[arr] (ds) -- node[right,font=\footnotesize]{Upload, kiểm định} (registry);
+\draw[arr] (store.east) -- ++(.35,0) |- (ds.east);
+\end{tikzpicture}
+\caption{Các thành phần và luồng dữ liệu của ModuleScope.}\label{fig:architecture}
+\end{figure}
+File \Code{feedbacks.csv} được tạo từ đầu vào gốc và phản hồi mới nhất.
+Model active, registry và archive được lưu cùng workspace. Docker giữ các
+file này trong volume; cài native dùng \Code{data/runtime/} và \Code{models/}.
+
+Hệ thống chạy một worker vì session và lock nằm trong tiến trình. Atomic write
+giảm nguy cơ file bị ghi dở, nhưng kiến trúc file hiện tại chưa đáp ứng nhiều
+instance đồng thời. Khi triển khai ngoài localhost cần HTTPS, cấu hình proxy
+tin cậy và cơ chế backup/restore cho toàn bộ workspace.
+
+\clearpage
+\section{Phân quyền và mô hình dữ liệu}
+\begin{table}[H]\centering\small
+\caption{Tám yêu cầu chức năng và vị trí thực hiện.}\label{tab:requirements}
+\begin{tabularx}{\linewidth}{p{1.2cm}p{2.7cm}Y}
+\toprule Mã & Vai trò & Màn hình/chức năng\\\midrule
+FR-01 & Admin & Accounts: tạo, sửa, phân quyền, khóa/mở khóa.\\
+FR-02 & Admin & System log: xem, lọc và phân trang sự kiện.\\
+FR-03 & Data Scientist & Performance: metrics, coverage, timeline theo version.\\
+FR-04 & Data Scientist & Model: upload, kiểm định, kích hoạt, rollback.\\
+FR-05 & Data Scientist & Dataset \& feedback: xuất feedback và history CSV.\\
+FR-06 & User & New prediction: một module hoặc nhiều dòng CSV.\\
+FR-07 & User & Kết quả/History: Correct, Incorrect, ghi chú, Save feedback.\\
+FR-08 & User & My history: tìm, lọc và mở chi tiết cá nhân.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Backend xác định owner từ session và kiểm tra quyền trên từng API.
+Admin và Data Scientist không có quyền gửi dự đoán thay User.
+Password được băm bằng PBKDF2; cookie dùng HttpOnly và SameSite.
+Đổi mật khẩu, vai trò hoặc trạng thái khóa thu hồi các session liên quan.
+
+Một bản ghi dự đoán lưu mã bản ghi, owner, tên module, 21 metrics, xác suất,
+nhãn, threshold, model version và thời điểm. Review liên kết bằng mã dự đoán
+và giữ nhận xét mới nhất. Phản hồi không làm thay nhãn dự đoán gốc.
+
+\section{Luồng dự đoán và phản hồi}
+Với một module, API kiểm tra đủ trường, số hữu hạn và giá trị không âm rồi
+gọi \Code{predict\_proba}. Với CSV, hệ thống tạo preview có version; chỉ commit
+sau xác nhận khi mọi dòng hợp lệ. Nếu active version đã đổi thì cần preview lại.
+
+Correct đặt nhãn quan sát bằng nhãn đã dự đoán; Incorrect đặt nhãn ngược lại.
+Cách ghi này đòi hỏi người dùng có bằng chứng thực tế. User chỉ được phản hồi
+bản ghi của mình; sửa feedback cập nhật review hiện có thay vì nhân đôi dữ liệu.

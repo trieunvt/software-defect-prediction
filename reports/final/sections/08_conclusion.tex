@@ -1,0 +1,32 @@
+\chapter{Kết luận}
+\section{Kết quả đạt được}
+Project đã xây dựng chu trình phân tích dữ liệu, train Random Forest, đánh giá
+holdout và triển khai lên hệ thống web có phân quyền. EDA được tích hợp thành
+notebook riêng và xuất lại bằng lệnh; raw-data statistics, dữ liệu làm sạch
+và kết quả model được đối chiếu theo đúng protocol của repo.
+
+Hệ thống đáp ứng tám yêu cầu chức năng trong phạm vi kiểm thử, có nhập CSV,
+giải thích dự đoán, monitoring và quản lý model hai bước kèm rollback.
+Baseline phát hiện được một phần module lỗi, nhưng recall còn thấp và
+accuracy chưa vượt cách luôn đoán Clean. Giá trị sử dụng hiện tại là một
+tín hiệu hỗ trợ ưu tiên kiểm thử, đi cùng nhận xét chuyên môn.
+
+Hướng phát triển gồm đánh giá trên dự án độc lập, chọn cấu hình/threshold
+bằng validation hoặc cross-validation trên train, kiểm định xác suất và đo
+lợi ích thực tế đối với nhóm kiểm thử. Nâng cấp kiến trúc lưu trữ và session
+cần được thực hiện trước khi mở rộng sang nhiều instance.
+
+\section{Nguồn dữ liệu và tài liệu kỹ thuật}
+\begin{enumerate}[leftmargin=1.5em,itemsep=.3em]
+\item Ghi chú JM1 đi kèm dataset: \Code{data/downloads/about JM1 Dataset.txt};
+nguồn CSV và specs tại\\
+\href{https://www.kaggle.com/datasets/semustafacevik/software-defect-prediction/data}{Kaggle: Software Defect Prediction}.
+\item scikit-learn 1.7.2, \href{https://scikit-learn.org/1.7/modules/ensemble.html}{Ensemble methods},
+\href{https://scikit-learn.org/1.7/modules/generated/sklearn.ensemble.RandomForestClassifier.html}{RandomForestClassifier}: bootstrap, trọng số lớp và xác suất.
+\item scikit-learn 1.7.2, \href{https://scikit-learn.org/1.7/modules/permutation_importance.html}{Permutation feature importance}.
+\item scikit-learn 1.7.2, \href{https://scikit-learn.org/1.7/modules/generated/sklearn.metrics.average_precision_score.html}{Average precision}: công thức và cách diễn giải chỉ số.
+\end{enumerate}
+Các hình EDA được tính lại từ CSV versioned.
+
+\Code{SoftwareDefectPrediction.ipynb} cung cấp cấu trúc phân tích EDA.
+Các metrics đánh giá trong báo cáo đến từ baseline 80/20, seed 261 của ModuleScope.
