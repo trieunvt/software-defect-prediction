@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.csv -text
+data/downloads/*.txt -text
+*.pdf binary
+*.png binary
+*.pkl binary
