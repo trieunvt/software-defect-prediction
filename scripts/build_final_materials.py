@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -154,8 +155,8 @@ def build(output, config_path):
     subprocess.run(["pandoc", "--from=markdown", "--to=latex", "--no-highlight",
                     "--shift-heading-level-by=-1", "-o", str(body)],
                    input=content.split("\n", 1)[1], text=True, check=True)
-    body.write_text(body.read_text().replace(r"\section{11. Xử lý lỗi thường gặp}",
-                                             r"\clearpage\section{11. Xử lý lỗi thường gặp}"))
+    body.write_text(re.sub(r"(\\section\{11\.[^}]+\})",
+                           lambda match: r"\clearpage" + match.group(1), body.read_text()))
     manual_tex = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[T5]{fontenc}
 \usepackage[utf8]{inputenc}

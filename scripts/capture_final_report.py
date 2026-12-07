@@ -56,7 +56,15 @@ async def capture(url, output):
         await page.locator("#metric-fields input").nth(20).wait_for(state="attached")
         await shot("metrics-form.png", "#prediction-form")
         await shot("mccabe-fields.png", ".metric-group >> nth=0")
-        await page.locator("#example-select").select_option("1")
+        # Use a real JM1 observation with varied metrics for the printed example.
+        from app.ml import load_dataset
+        from app.features import FEATURES
+        frame, _ = load_dataset()
+        observation = frame.loc[(frame.defects == 1) & (frame["loc"] > 10)].iloc[0]
+        await page.locator("#source-file").fill(
+            f"JM1 reference row {observation.name} (observed defective)")
+        for feature in FEATURES:
+            await page.locator("#metric-" + feature["key"]).fill(str(float(observation[feature["column"]])))
         await page.locator('#prediction-form button[type="submit"]').click()
         await page.locator("#result-feedback").wait_for()
         await shot("prediction-result.png", "#prediction-result")
