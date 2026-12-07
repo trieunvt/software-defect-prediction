@@ -23,7 +23,7 @@ xác suất nên không xem đây là xác suất rủi ro đã được hiệu 
 
 \begin{table}[H]\centering\small
 \caption{Cấu hình baseline được triển khai.}\label{tab:parameters}
-\begin{tabularx}{\linewidth}{p{4.1cm}Y}
+\begin{tabularx}{\linewidth}{P{4.1cm}Y}
 \toprule Tham số & Giá trị\\\midrule
 Số cây / độ sâu tối đa & 220 / 18\\
 Số mẫu tối thiểu tại lá & 2\\
@@ -73,3 +73,80 @@ Random Forest phù hợp với dữ liệu bảng có quan hệ phi tuyến và 
 chuẩn hóa thang đo để tìm phép chia. Lựa chọn này vẫn cần được đánh giá bằng
 metrics của lớp lỗi. EDA cho thấy nhiều metrics tương quan và phân bố lệch;
 đó là đặc điểm cần báo cáo, không phải bằng chứng bảo đảm model đạt chất lượng cao.
+
+\clearpage
+\section{Cách các cây tạo một dự đoán}
+Một cây dùng các điều kiện như $x_j\leq a$ để đưa module xuống một lá.
+Ngưỡng và đặc trưng được học từ dữ liệu train, không phải các quy tắc an toàn
+do người viết đặt trước. Bootstrap lấy mẫu có hoàn lại nên từng cây nhận
+một tập quan sát khác nhau. Tập đặc trưng ngẫu nhiên tiếp tục tạo khác biệt
+giữa các cây. Cách kết hợp xác suất được mô tả trong tài liệu
+\href{https://scikit-learn.org/1.7/modules/ensemble.html}{scikit-learn 1.7.2}.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+box/.style={draw=Frame,fill=Pale,align=center,text width=3.2cm,minimum height=.85cm,font=\small},
+arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=.6cm and .7cm]
+\node[box] (data) {Tập train: 6.984 module};
+\node[box,below=of data] (sample) {Bootstrap và chọn ngẫu nhiên đặc trưng};
+\node[box,below=of sample] (tree2) {Cây $t$\\Xác suất tại lá};
+\node[box,left=of tree2] (tree1) {Cây 1\\Xác suất tại lá};
+\node[box,right=of tree2] (tree3) {Cây 220\\Xác suất tại lá};
+\node[box,below=of tree2] (mean) {Trung bình 220 xác suất};
+\node[box,below=of mean] (decision) {So với threshold 0,5\\Clean / Defective};
+\draw[arr] (data) -- (sample);
+\draw[arr] (sample) -- (tree2);
+\draw[arr] (sample.west) -| (tree1.north);
+\draw[arr] (sample.east) -| (tree3.north);
+\draw[arr] (tree1.south) |- (mean.west);
+\draw[arr] (tree2) -- (mean);
+\draw[arr] (tree3.south) |- (mean.east);
+\draw[arr] (mean) -- (decision);
+\end{tikzpicture}
+\caption{Cách Random Forest kết hợp các cây; sơ đồ khái niệm, không phải cấu trúc một cây đã học.}\label{fig:forest}
+\end{figure}
+
+\section{Vai trò của tham số}
+Giới hạn độ sâu và số mẫu tối thiểu ở lá kiểm soát mức chi tiết mà mỗi cây
+có thể học. Trọng số lớp thay đổi đóng góp của mẫu trong các phép chia;
+nó không tạo thêm quan sát lỗi và không tự bảo đảm recall cao.
+Số cây tăng khả năng lấy trung bình giữa các cây nhưng cũng tăng kích
+thước artifact và chi phí inference. Baseline dùng một worker để hạn chế
+việc cạnh tranh tài nguyên khi chạy web và khi kiểm định.
+
+Project giữ nguyên 21 metrics, kể cả các metrics tương quan cao, để thống
+nhất schema giữa dataset, notebook, API và UI. Đây là lựa chọn baseline
+có thể kiểm chứng; chưa có thực nghiệm ablation để kết luận giữ toàn bộ
+metrics là tối ưu.
+
+\clearpage
+\section{Đầu ra, ngưỡng và ý nghĩa thực tế}
+Đầu ra nhị phân phụ thuộc threshold. Với $\widehat p=0{,}49$ và ngưỡng
+0,5, hệ thống trả Clean; điều này không đồng nghĩa module không cần kiểm
+thử. Ngược lại, một cảnh báo Defective cần được xác minh bằng bằng chứng
+thực tế. UI đặt xác suất, threshold và model version cạnh nhãn để người
+đọc biết cơ sở của lần phân loại.
+
+Giảm threshold thường làm nhiều module được gắn nhãn lỗi hơn, nhưng việc
+chọn ngưỡng cần xét đồng thời FN, FP và chi phí kiểm tra. Project chưa
+chọn ngưỡng theo chi phí vận hành. Không dùng lại holdout nhiều lần để tìm
+một điểm cho kết quả đẹp rồi báo cáo như đánh giá độc lập.
+
+\section{Ba loại thông tin cần phân biệt}
+\begin{table}[H]\centering\small
+\caption{Phân biệt kết quả dự đoán, giải thích và đánh giá.}\label{tab:evidence-types}
+\begin{tabularx}{\linewidth}{P{3.3cm}YY}
+\toprule Thông tin & Trả lời câu hỏi & Giới hạn\\\midrule
+Nhãn và model score & Model phân loại module hiện tại thế nào? & Score chưa được kiểm định hiệu chỉnh xác suất.\\
+Thay một metric bằng trung vị & Score đổi ra sao theo một thay đổi giả định? & Không xác định nguyên nhân lỗi; các hiệu ứng không cộng lại.\\
+Permutation importance & Model phụ thuộc metric nào trên tập tham chiếu? & Phụ thuộc tập và metric chấm điểm; tương quan có thể che ảnh hưởng.\\
+Holdout metrics & Model nhận ra nhãn ở tập đã giữ riêng ra sao? & Chỉ đại diện protocol và quần thể JM1 đã làm sạch.\\
+Feedback/PSI & Điều gì đang được quan sát khi sử dụng? & Chịu ảnh hưởng độ bao phủ review; PSI không đo trực tiếp chất lượng.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Việc đặt các thông tin này vào đúng màn hình là một phần của thiết kế hệ
+thống. User cần giải thích gắn với một dự đoán đã lưu; Data Scientist cần
+biểu đồ tổng hợp, nguồn tham chiếu và số lượng quan sát. Cơ sở của permutation
+importance được đối chiếu với
+\href{https://scikit-learn.org/1.7/modules/permutation_importance.html}{tài liệu thuật toán}.

@@ -27,7 +27,7 @@ Accuracy & \Accuracy & \MajorityAccuracy\\
 Precision lớp lỗi & \Precision & 0\\
 Recall lớp lỗi & \Recall & 0\\
 F1 lớp lỗi & \FOne & 0\\
-ROC-AUC & \ROCAUC & 0,5\\
+ROC-AUC & \ROCAUC & 50,00\%\\
 Average Precision & \AP & \HoldoutDefectFraction\\
 \bottomrule
 \end{tabularx}
@@ -46,7 +46,6 @@ Thực tế Defective & \FN & \TP\\
 \end{tabular}
 \end{table}
 
-\clearpage
 \section{Diễn giải kết quả}
 Model tìm được \TP{} trong \DefectSupport{} module lỗi của holdout,
 đồng thời cảnh báo nhầm \FP{} module Clean.
@@ -80,3 +79,5 @@ và chưa tối ưu threshold theo chi phí FN/FP. Các việc đó cần dùng 
 hoặc một validation set riêng và giữ một test set cuối để đánh giá.
 Không dùng F1 holdout hiện tại làm mục tiêu thử ngưỡng nhiều lần rồi báo cáo
 như một lần kiểm tra độc lập.
+
+\input{sections/06_curves}

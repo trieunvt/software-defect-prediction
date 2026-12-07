@@ -1,0 +1,29 @@
+\clearpage
+\section{Ma trận tương quan đầy đủ}
+\Figure{.65\textheight}{spearman_full.pdf}{Spearman của 21 metrics và nhãn trên dữ liệu EDA; phần tam giác trên được ẩn để tránh lặp.}\label{fig:spearman-full}
+Các nhóm \Code{n, v, e, t} có quan hệ thứ hạng mạnh vì cùng phản ánh những
+khía cạnh gần nhau của quy mô và lượng thao tác. \Code{e}/\Code{t} có
+$\rho$ gần 1, và \Code{n}/\Code{v} cũng gần 1. Điều này không tạo thêm
+21 nguồn thông tin độc lập cho model.
+
+Màu trong hình dùng cùng thang từ $-1$ đến 1. Những kết luận về nhóm tương
+quan được đối chiếu bằng CSV đầy đủ, không chỉ bằng màu hoặc số đã làm
+tròn trên hình rút gọn.
+
+\clearpage
+\section{Liên hệ của từng metric với nhãn}
+\Figure{.54\textheight}{target_correlations.pdf}{Spearman giữa từng metric và defects, tính trên dữ liệu EDA.}\label{fig:target-corr}
+\Code{loc} có tương quan dương lớn nhất trong nhóm đang xét, khoảng 0,296;
+\Code{iv(g)}, \Code{v(g)} và \Code{branchCount} cũng có liên hệ dương.
+Độ lớn vẫn thấp hơn nhiều so với tương quan giữa một số metrics với nhau.
+Không có một biến đơn lẻ nào trong bảng này đủ để xác định chắc chắn nhãn.
+
+\Code{l} có tương quan âm; đây là quan hệ quan sát trong JM1 chứ không
+phải chỉ dẫn sửa mã nguồn. Biểu đồ dựa trên thứ hạng nên không mô tả đầy
+đủ quan hệ phi tuyến mà Random Forest có thể học.
+
+\section{Kết luận EDA cho bước mô hình hóa}
+EDA dẫn đến ba quyết định: kiểm tra chất lượng trước chia tập; báo
+kết quả theo lớp lỗi bên cạnh accuracy; và diễn giải feature importance
+cùng giới hạn của tương quan. Histogram đủ 21 metrics và thống kê
+chi tiết được đưa vào phụ lục để phần thảo luận chính dễ theo dõi.

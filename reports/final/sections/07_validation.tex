@@ -1,28 +1,65 @@
-\chapter{Kiểm chứng hệ thống và giao diện}
-\section{Các luồng được kiểm tra}
-Bộ kiểm thử tự động có 70 trường hợp, kiểm tra đăng nhập, phân quyền,
-owner của history/feedback, khóa tài khoản, xuất CSV, kiểm định model,
-kích hoạt/rollback, restart persistence, CSV commit và monitoring.
-Các kiểm thử ghi vào thư mục tạm, không bổ sung dữ liệu vào workspace người dùng.
+\chapter{Kiểm chứng và đối chiếu yêu cầu}
+\section{Phương pháp kiểm tra}
+Project dùng ba lớp kiểm tra với mục đích riêng. Bộ API/launcher tests
+kiểm tra hợp đồng chức năng và các trường hợp lỗi. Chromium chạy thao tác
+trên instance demo để kiểm tra những gì người dùng có thể làm và thấy.
+Kiểm tra khoa học chấm lại model, đối chiếu số liệu và dựng hình từ cùng
+holdout. Không dùng kết quả một lớp thay cho lớp còn lại.
 
-Trên Chromium, luồng User chạy dự đoán, phản hồi, lịch sử và CSV;
-Data Scientist xem biểu đồ, xuất dữ liệu, từ chối file lỗi, kích hoạt candidate
-hợp lệ rồi rollback; Admin tạo, sửa, khóa tài khoản và đổi mật khẩu.
-Instance trắng trả readiness 503 trước setup, đạt 200 sau train/khởi tạo.
-Restart giữ active version, tài khoản, dự đoán và review.
+\begin{table}[H]\centering\small
+\caption{Phạm vi bằng chứng kiểm chứng.}\label{tab:verification}
+\begin{tabularx}{\linewidth}{P{3.1cm}YY}
+\toprule Kiểm tra & Nội dung & Điều không suy ra\\\midrule
+70 API/launcher tests & Auth, role, owner, feedback, export, CSV, model lifecycle, monitoring và launcher. & Chưa chứng minh đáp ứng tải lớn hoặc UX tốt.\\
+Chromium workflows & Preview lỗi/đúng, commit/download, explanation, feedback, monitoring, activation và rollback. & Số demo không đại diện chất lượng dự đoán.\\
+Baseline/figures & Reconstruct split, score model, so sáu metrics rồi vẽ ROC/PR và các hình khác. & Chưa đánh giá dữ liệu dự án mới.\\
+Build tài liệu & Mẫu bìa, header links, bảng/hình, liên hệ và nội dung yêu cầu. & Chưa kiểm tra quyền của link thật khi còn template.\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\begin{figure}[H]\centering
-\includegraphics[width=.95\linewidth,trim=0bp 0bp 0bp 800bp,clip]{csv-completed.png}
-\caption{UI nhập CSV: lưu kết quả và mở lịch sử cá nhân.}\label{fig:ui-csv}
-\end{figure}
-CSV có bước preview và lỗi theo dòng/cột trước khi chạy.
-Model có bước kiểm định và xác nhận tách biệt.
-Kết quả hiển thị version và giải thích; các bảng monitoring hiển thị mức dữ
-liệu đủ/thiếu cạnh các chỉ số.
+Ảnh mới được chụp ở instance tách dữ liệu khỏi workspace đang chạy.
+Các batch và model lifecycle trong quá trình chụp chỉ thay dữ liệu demo.
+Script chụp yêu cầu URL cụ thể để người chạy chủ động chọn đúng instance.
 
-\section{Phạm vi bằng chứng}
-Kết quả test chứng minh các hợp đồng chức năng trong phạm vi đã kiểm tra.
-Ảnh UI dùng dữ liệu demo và có thể mang version khác baseline.
-Test chức năng, số liệu demo và chỉ số chất lượng holdout là ba loại bằng
-chứng riêng. Project chưa có đánh giá usability độc lập, thử tải nhiều người
-dùng hoặc triển khai công khai với domain/TLS.
+\section{Bằng chứng đạt và điều kiện đọc kết quả}
+Bộ kiểm thử hiện có đạt 70/70. Luồng Chromium kiểm tra file lỗi không thay
+active; upload hợp lệ vẫn chờ; Activate đổi A sang B và Restore đưa về A.
+CSV preview chặn dòng thiếu loc và batch hợp lệ tải được kết quả.
+Các hình ROC/PR và confusion matrix khớp metrics đã báo.
+
+Readiness trả 503 khi chưa đủ account/model, 200 khi đã setup.
+Restart giữ dữ liệu đã ghi và active model; session trong bộ nhớ bị thu
+hồi. Các điều kiện này giúp phân biệt lỗi setup với lỗi inference.
+
+\clearpage
+\section{Tám yêu cầu chức năng}
+\begin{table}[H]\centering\small
+\caption{Đối chiếu cuối với đặc tả đã duyệt.}\label{tab:final-coverage}
+\begin{tabularx}{\linewidth}{P{1.3cm}YP{4.5cm}}
+\toprule Mã & Hành vi cần có & Bằng chứng trong bản hiện tại\\\midrule
+FR-01 & Admin quản lý tài khoản, vai trò và khóa. & Accounts, role/lock API tests.\\
+FR-02 & Admin xem hoạt động hệ thống. & System log, event filter, pagination.\\
+FR-03 & DS đánh giá model từ phản hồi. & Metrics, timeline, coverage theo version.\\
+FR-04 & DS upload model và áp dụng cho dự đoán sau. & Candidate validation, Activate, archive/Restore.\\
+FR-05 & DS xuất dữ liệu phục vụ retrain. & feedbacks.csv và full history.\\
+FR-06 & User nhập metrics và nhận cảnh báo. & Form một module và CSV batch.\\
+FR-07 & User xác nhận kết quả với thực tế. & Correct/Incorrect và latest review.\\
+FR-08 & User mở lại lịch sử cá nhân. & My history, detail và owner checks.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Các ID FR theo thứ tự yêu cầu trong specs. Bản triển khai mở rộng bước
+thay model thành quy trình có kiểm định và xác nhận; vẫn đáp ứng mục
+tiêu thay model trên web cho dự đoán tiếp theo.
+
+\section{Những gì chưa được kiểm chứng}
+Chưa có nghiên cứu usability với người dùng độc lập, kiểm thử tải nhiều
+người, đánh giá bảo mật chuyên sâu hoặc bằng chứng vận hành công khai
+qua domain/TLS. Trên phương diện học máy, chưa có cross-project test,
+cross-validation chọn model, calibration hay tối ưu threshold theo chi phí.
+
+Các hạn chế này tách khỏi trạng thái hoàn thành chức năng. Sản phẩm có
+thể chạy và trình diễn các luồng đã mô tả; chất lượng model và khả năng
+mở rộng cần thêm dữ liệu, protocol và kiểm chứng tương ứng. Reproduction
+manual ghi đủ đầu vào, lệnh và kết quả mong đợi để kiểm tra lại phạm vi đã làm.

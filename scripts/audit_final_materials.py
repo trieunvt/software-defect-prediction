@@ -1,4 +1,4 @@
-"""Check submission contents against the source data, model and teacher requirements."""
+"""Audit the report/manual against teacher requirements and reproducible repo results."""
 import argparse
 from datetime import datetime, timezone
 import hashlib
@@ -27,33 +27,49 @@ def normalized(text):
     return " ".join(unicodedata.normalize("NFC", text).split())
 
 
-def audit(submission, output, round_name, source_notebook=None):
+def audit(submission, output, round_name, source_notebook=None, config_path=None):
     checks = []
 
     def check(name, condition, details=None):
         checks.append({"check": name, "passed": bool(condition), "details": details})
 
-    config = json.loads((ROOT / "reports/final/submission-config.json").read_text())
+    config = json.loads((config_path or ROOT / "reports/final/submission-config.json").read_text())
     notebook = json.loads((ROOT / "notebooks/jm1_eda.ipynb").read_text())
-    eda = json.loads((submission / "EDA/summary.json").read_text())
-    metadata = json.loads((submission / "Results/evaluation.json").read_text())
+    eda = json.loads((ROOT / "analysis/outputs/summary.json").read_text())
+    metadata = json.loads((ROOT / "notebooks/experiment-results/evaluation.json").read_text())
     report = PdfReader(submission / "Final_Report.pdf")
-    manuals = PdfReader(submission / "Manuals/manuals.pdf")
+    manuals = PdfReader(submission / "Reproduction_Manual.pdf")
     report_text = normalized(" ".join(p.extract_text() for p in report.pages))
     manuals_text = normalized(" ".join(p.extract_text() for p in manuals.pages))
     cover = normalized(report.pages[0].extract_text())
-    check("PDFs are readable", len(report.pages) >= 10 and len(manuals.pages) >= 3,
+    check("PDFs are readable", len(report.pages) >= 35 and len(manuals.pages) >= 8,
           {"report_pages": len(report.pages), "manuals_pages": len(manuals.pages)})
     for title in ["Phạm vi", "Cơ sở thuật toán", "Thiết kế hệ thống", "Dữ liệu và EDA",
                   "Pipeline huấn luyện", "Kết quả đánh giá", "Giới hạn"]:
         check("Report includes " + title, normalized(title) in report_text)
+    body_pages = [normalized(p.extract_text()) for p in report.pages[1:]]
     for key, marker in [("drive_url", "LINK_DRIVE"), ("youtube_url", "LINK_YOUTUBE")]:
+        check(marker + " absent from cover", marker not in cover)
         if not config[key]:
-            check(marker + " template on first page", marker in cover and marker in manuals_text)
+            check(marker + " appears in every non-cover header", all(marker in t for t in body_pages))
+            positions = []
+            for page in report.pages[1:]:
+                found = []
+                def visitor(text, cm, tm, font, size):
+                    if marker in text:
+                        found.append(tm[5] + cm[5])
+                page.extract_text(visitor_text=visitor)
+                positions.append(bool(found) and all(y > float(page.mediabox.height)-100 for y in found))
+            check(marker + " is physically in the header", all(positions))
         else:
-            uris = [str(a.get_object().get("/A", {}).get("/URI", ""))
-                    for a in report.pages[0].get("/Annots", [])]
-            check(key + " hyperlink on first page", config[key] in uris)
+            check(key + " linked on every non-cover page", all(
+                config[key] in [str(a.get_object().get("/A", {}).get("/URI", ""))
+                                for a in p.get("/Annots", [])] for p in report.pages[1:]))
+    approved = normalized(PdfReader(ROOT / "docs/project_specs_group8.pdf").pages[0].extract_text())
+    check("Approved cover text retained", all(word in cover for word in approved.split()))
+    check("Approved cover month retained", "OCTOBER 2026" in cover)
+    for title in ["Thiết kế giao diện", "Tổng hợp review", "ROC", "precision-recall", "Spearman"]:
+        check("Expanded coverage: " + title, title in report_text)
     for member in config["members"]:
         for field in ["name", "student_id", "email", "phone", "zalo"]:
             # TeX kerning can make PDF parsers insert spaces within bold names.
@@ -64,12 +80,12 @@ def audit(submission, output, round_name, source_notebook=None):
     for term in ["-backed", "-based", "As an AI", "ChatGPT", "TODO", "TBD"]:
         check("No draft wording: " + term, term not in report_text and term not in manuals_text)
 
-    raw = pd.read_csv(submission / "Dataset/jm1.csv")
+    raw = pd.read_csv(ROOT / "data/downloads/jm1.csv")
     feature_names = list(raw.columns[:-1])
     numeric = raw[feature_names].apply(pd.to_numeric, errors="coerce")
     labels = raw.defects.astype(str).str.lower().map({"false": 0, "true": 1})
-    check("Original JM1 matches source and EDA", sha(submission / "Dataset/jm1.csv") ==
-          sha(ROOT / "data/downloads/jm1.csv") == eda["dataset_sha256"] == metadata["dataset"]["sha256"])
+    check("JM1 hash agrees with EDA and training", sha(ROOT / "data/downloads/jm1.csv") ==
+          eda["dataset_sha256"] == metadata["dataset"]["sha256"])
     check("Original dataset dimensions", raw.shape == (10885, 22))
     check("Missing rows counted independently", int(numeric.isna().any(axis=1).sum()) == eda["invalid_rows"] == 5)
     check("Raw class counts", {str(int(k)): int(v) for k, v in labels.value_counts().items()} == eda["raw_classes"])
@@ -94,7 +110,7 @@ def audit(submission, output, round_name, source_notebook=None):
     check("Train and holdout vectors disjoint", not (train_vectors & test_vectors))
     check("Split sizes", [len(train), len(test)] == [6984, 1747])
     # This is our locally reproduced model; never load an untrusted pickle here.
-    with (submission / "Models/baseline.pkl").open("rb") as stream:
+    with (ROOT / "notebooks/experiment-results/jm1-candidate.pkl").open("rb") as stream:
         bundle = pickle.load(stream)
     probability = bundle["model"].predict_proba(test[feature_names].to_numpy(dtype=float))[:, 1]
     predicted = (probability >= bundle["threshold"]).astype(int)
@@ -111,8 +127,11 @@ def audit(submission, output, round_name, source_notebook=None):
         check("Independent scoring: " + metric, abs(value-metadata["evaluation"][metric]) < 1e-12, value)
     check("Independent confusion matrix", confusion_matrix(actual, predicted).tolist() ==
           metadata["evaluation"]["confusion_matrix"] == [[1249, 115], [271, 112]])
-    check("Submitted model matches reproduced model", sha(submission / "Models/baseline.pkl") ==
+    provenance = json.loads((ROOT / "analysis/outputs/report/provenance.json").read_text())
+    check("Figures use the recorded baseline", provenance["baseline_sha256"] ==
           sha(ROOT / "notebooks/experiment-results/jm1-candidate.pkl"))
+    check("Figure metrics match evaluation", all(abs(provenance["metrics"][k]-v)<1e-12
+          for k,v in independently_scored.items()))
 
     code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
     check("Fresh sequential notebook execution", [c["execution_count"] for c in code_cells] ==
@@ -121,13 +140,8 @@ def audit(submission, output, round_name, source_notebook=None):
     check("No notebook errors", all(o["output_type"] != "error" for c in code_cells for o in c["outputs"]))
     if source_notebook:
         check("Original EDA provenance hash", sha(source_notebook) == notebook["metadata"]["source_eda"]["sha256"])
-    manifest = json.loads((submission / "checksums.json").read_text())
-    check("Submission file checksums", all(sha(submission/name) == info["sha256"] and
-          (submission/name).stat().st_size == info["bytes"] for name, info in manifest.items()),
-          {"files": len(manifest)})
-    check("No runtime, account or video artifacts", not any(
-        p.suffix.lower() in {".mp4", ".mov", ".webm"} or p.name in {"users.json", ".env"}
-        or "runtime" in p.parts for p in submission.rglob("*") if p.is_file()))
+    check("Manual covers reproduction and screenshots", all(term in manuals_text for term in
+          ["reproduce_report_figures.py", "capture_final_report.py", "build_final_materials.py"]))
     receipt = {"round": round_name, "checked_at": datetime.now(timezone.utc).isoformat(),
                "passed": all(c["passed"] for c in checks), "checks": checks}
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -145,6 +159,7 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--round", default="materials")
     parser.add_argument("--source-notebook", type=Path)
+    parser.add_argument("--config", type=Path)
     args = parser.parse_args()
     sys.exit(0 if audit(args.submission.resolve(), args.output.resolve(), args.round,
-                       args.source_notebook) else 1)
+                       args.source_notebook, args.config) else 1)

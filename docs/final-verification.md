@@ -1,21 +1,26 @@
-# Kiểm tra bộ nộp cuối
+# Kiểm tra báo cáo tổng kết
 
-Đối chiếu trong tháng 12 năm 2026. Báo cáo có 18 trang, gồm 15 trang nội dung; manuals có 5 trang.
+Bản mở rộng tổng hợp hai báo cáo mockups/UI, review bốn điểm yếu, EDA và yêu cầu cuối kỳ. Report có 56 trang, 41 hình; reproduction manual có 12 trang.
 
-| Yêu cầu | Vị trí trong báo cáo |
+| Yêu cầu | Vị trí |
 |---|---|
 | Stakeholders và lợi ích | Chương 1 |
 | Lý thuyết thuật toán | Chương 2 |
 | Thiết kế hệ thống | Chương 3 |
-| Dataset, EDA và tiền xử lý | Chương 4 và 5 |
-| Pipeline train/deploy | Chương 5 |
-| Kết quả và metrics | Chương 6 |
-| Hai liên kết; email và Zalo | Trang bìa |
+| Dataset, EDA và tiền xử lý | Chương 4, 5 và phụ lục A |
+| Train/deploy | Chương 5 |
+| Metrics, ROC/PR và confusion matrix | Chương 6 |
+| Tổng hợp UI và các cải tiến | Chương 7, 8 |
+| Kiểm chứng và đối chiếu specs | Chương 9, phụ lục B |
+| Drive và YouTube | Header mọi trang sau bìa |
+| Email và Zalo | Cột liên hệ thêm trên bìa gốc; manual |
 
-**Lượt 1:** đạt 51/51 kiểm tra. Đối chiếu dataset và nguồn notebook, thực hiện lại phép làm sạch và chia tập, chấm lại model đã đóng gói, kiểm tra thông tin thành viên, outputs notebook và checksum.
+Bìa lấy trực tiếp trang đầu PDF đã duyệt, giữ tên trường, môn, đề tài, giảng viên, sinh viên và tháng 10 năm 2026. Chỉ thêm cột email/Zalo cạnh sinh viên.
 
-**Lượt 2:** export mã nguồn sạch từ Git, dựng môi trường phân tích, chạy lại EDA, notebook, baseline và báo cáo. Bảy bảng/JSON EDA, tám hình và notebook đã chạy khớp từng byte. Metrics và cấu hình môi trường khớp; thời điểm train được phép khác. Bộ kiểm thử đạt 70/70; bộ tài liệu tái tạo đạt 50/50 kiểm tra. Nội dung chữ và số trang của hai PDF khớp bản đầu. Đã kiểm tra bố cục và thử hai URL trong cấu hình tạm; bản bàn giao giữ nguyên template.
+Lượt kiểm tra nội dung đối chiếu header, liên hệ, các chương, notebook, hash dataset, các bước làm sạch, split và sáu metrics được chấm lại từ model. Script audit ghi kết quả trong thư mục build hoặc vị trí người chạy chỉ định.
 
-Biên bản JSON của hai lượt nằm trong `Audits/` ở bộ nộp. Manuals có đủ lệnh tái lập và các bước demo. Chưa kiểm tra quyền Drive hoặc video thực tế vì hai liên kết sẽ được thành viên bổ sung.
+Lượt tái lập dùng source export từ Git: chạy lại EDA, notebook, baseline, biểu đồ vector và biên dịch tài liệu. Hai URL được thử bằng cấu hình tạm để kiểm tra hyperlink trong header; cấu hình bàn giao vẫn để trống. Các hình và trang được kiểm tra bố cục, không chỉ kiểm tra việc compile.
 
-Việc còn lại: tạo ZIP code từ tag `v1.1.0`, quay và upload video, upload Dataset/Code/Manuals lên Drive, điền hai URL rồi build lại tài liệu. Sau build, cập nhật manuals trên Drive và thử hai liên kết bằng cửa sổ riêng tư.
+Bộ kiểm thử đạt 70/70. Chromium đã chạy CSV lỗi/đúng, feedback, explanations, monitoring và A → B → A trên instance demo riêng. Hình khoa học dùng cùng baseline đã ghi; dữ liệu demo không được coi là holdout.
+
+Builder chỉ ghi Final_Report.pdf, Reproduction_Manual.pdf và Reproduction_Manual.md. Không đóng gói Dataset, Code, Models, Results hoặc Audits vào folder nộp. Thành viên tự chuẩn bị materials, video và quyền truy cập. Chưa kiểm tra quyền Drive/YouTube thật khi URL vẫn là template.
