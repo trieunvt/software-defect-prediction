@@ -2,7 +2,7 @@
 
 ## Final report
 
-The final report combines the initial mockup report, its review update, JM1 EDA and all final requirements. It includes architecture/workflow diagrams, UI screenshots, EDA and holdout plots. The report and manual are exported in monochrome.
+The final report combines the initial mockup report, its review update, JM1 EDA and all final requirements. It includes architecture/workflow diagrams, UI screenshots, EDA and holdout plots. Report text and links are black; the logo, UI screenshots and charts retain their colors.
 
 The approved specification supplies the original cover. The student block is typeset on separate lines at 12 pt so email and Zalo remain readable; the rest of the approved layout is retained. Drive and YouTube links appear in the header of every non-cover page, including chapter openings. Empty URLs render as `[LINK_DRIVE]` and `[LINK_YOUTUBE]`. Contact details and URLs are in `final/submission-config.json`.
 

@@ -81,21 +81,36 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     for filename in ["Final_Report.pdf", "Reproduction_Manual.pdf"]:
         with pymupdf.open(submission / filename) as document:
             max_chroma = 0
+            page_chroma = []
             contacts = []
             image_spaces = []
+            document_spans = []
             for page in document:
                 pixmap = page.get_pixmap(matrix=pymupdf.Matrix(.4, .4),
                                         colorspace=pymupdf.csRGB, alpha=False)
                 pixels = np.frombuffer(pixmap.samples, dtype=np.uint8).reshape(-1, 3).astype(int)
-                max_chroma = max(max_chroma, int(np.max(pixels.max(axis=1)-pixels.min(axis=1))))
+                chroma = int(np.max(pixels.max(axis=1)-pixels.min(axis=1)))
+                max_chroma = max(max_chroma, chroma)
+                page_chroma.append(chroma)
                 for item in page.get_images(full=True):
                     image_spaces.append(pymupdf.Pixmap(document, item[0]).colorspace.n)
                 for block in page.get_text("dict")["blocks"]:
                     for line in block.get("lines", []):
                         contacts.extend(line["spans"])
-            # ICC grayscale can differ by up to two RGB levels during rendering.
-            check(filename + " is monochrome", max_chroma <= 2 and all(n == 1 for n in image_spaces),
-                  {"max_channel_difference": max_chroma, "image_color_components": sorted(set(image_spaces))})
+                        document_spans.extend(s for s in line["spans"]
+                                              if s["font"].startswith(("VN", "CM", "LM")))
+            # Plot annotations may be white against dark cells; report text uses TeX fonts.
+            colored_text = [s["text"] for s in document_spans if s["color"] != 0]
+            check(filename + ": document text is black", bool(document_spans) and not colored_text,
+                  {"text_spans": len(document_spans), "colored_text": colored_text})
+            if filename == "Final_Report.pdf":
+                check("Cover logo and report illustrations retain color",
+                      page_chroma[0] > 20 and sum(c > 20 for c in page_chroma[1:]) >= 15
+                      and 3 in image_spaces,
+                      {"color_pages": sum(c > 20 for c in page_chroma),
+                       "image_color_components": sorted(set(image_spaces))})
+            else:
+                check("Manual text remains black", max_chroma <= 2)
             for member in config["members"]:
                 sizes = [span["size"] for span in contacts if member["email"] in span["text"]]
                 check(filename + ": contact font " + member["student_id"],
@@ -151,6 +166,7 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     check("Independent confusion matrix", confusion_matrix(actual, predicted).tolist() ==
           metadata["evaluation"]["confusion_matrix"] == [[1249, 115], [271, 112]])
     provenance = json.loads((ROOT / "analysis/outputs/report/provenance.json").read_text())
+    check("Charts retain the report color palette", provenance.get("palette") == "blue-orange-green")
     check("Figures use the recorded baseline", provenance["baseline_sha256"] ==
           sha(ROOT / "notebooks/experiment-results/jm1-candidate.pkl"))
     check("Figure metrics match evaluation", all(abs(provenance["metrics"][k]-v)<1e-12

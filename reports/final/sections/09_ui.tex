@@ -32,7 +32,7 @@ Trạng thái luôn có chữ kèm màu. Trên form, label, ký hiệu JM1 và �
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
 box/.style={draw=Frame,fill=Pale,align=center,font=\small,text width=3.6cm,minimum height=1.4cm},
-arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=.7cm and .65cm]
+arr/.style={-{Latex[length=2mm]},draw=Diagram},node distance=.7cm and .65cm]
 \node[box,text width=2.7cm,minimum height=.7cm] (login) {Sign in};
 \node[box,below=of login] (user) {\textbf{User}\\Overview\\New prediction\\My history};
 \node[box,left=of user] (admin) {\textbf{Admin}\\Accounts\\System log};
@@ -187,5 +187,5 @@ thể tìm lại thao tác dự đoán, feedback, xuất dữ liệu, thay model
 tài khoản. HTTP status cho biết request thành công hay bị từ chối.
 Mật khẩu và session token không được đưa vào nhật ký.
 
-Các ảnh trong chương được chụp từ dữ liệu demo và chuyển sang thang xám
+Các ảnh trong chương được chụp từ dữ liệu demo và giữ nguyên màu sắc
 khi xuất báo cáo.
