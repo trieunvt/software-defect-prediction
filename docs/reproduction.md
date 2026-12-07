@@ -58,7 +58,7 @@ Confusion matrix: `[[1249, 115], [271, 112]]` for clean/defective class order. S
 
 ## Verification
 
-The application has 70 API/launcher tests. Current document checks cover monochrome output, contact fonts, header links and agreement between the baseline metrics and plotted figures. See the [verification guide](final-verification.md) for scope.
+The application has 70 API/launcher tests. Current document checks cover black document text and color illustrations, contact fonts, header links and agreement between the baseline metrics and plotted figures. See the [verification guide](final-verification.md) for scope.
 
 ## Demo and verification
 

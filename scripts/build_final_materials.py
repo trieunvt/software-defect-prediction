@@ -20,14 +20,6 @@ def prepare_cover():
         doc.save(REPORT / "generated/cover-base.pdf", garbage=4, deflate=True)
 
 
-def monochrome(source, target):
-    import pymupdf
-    with pymupdf.open(source) as doc:
-        for page in doc:
-            page.recolor(components=1)
-        doc.save(target, garbage=4, deflate=True)
-
-
 def escape(text):
     replacements = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$",
                     "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}",
@@ -139,7 +131,7 @@ def build(output, config_path):
     prepare_cover()
     latex(REPORT / "main.tex")
     output.mkdir(parents=True, exist_ok=True)
-    monochrome(REPORT / "main.pdf", output / "Final_Report.pdf")
+    shutil.copy2(REPORT / "main.pdf", output / "Final_Report.pdf")
 
     manuals = output
     content = (ROOT / "docs/final-manuals.md").read_text()
@@ -190,7 +182,7 @@ def build(output, config_path):
 """
     (generated / "manual.tex").write_text(manual_tex)
     latex(generated / "manual.tex")
-    monochrome(generated / "manual.pdf", manuals / "Reproduction_Manual.pdf")
+    shutil.copy2(generated / "manual.pdf", manuals / "Reproduction_Manual.pdf")
 
     print("Built:", output / "Final_Report.pdf", "and", manuals / "Reproduction_Manual.pdf")
     print("Only report and manual files were written; submission materials are prepared separately.")

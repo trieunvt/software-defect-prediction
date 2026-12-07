@@ -6,7 +6,7 @@ bằng file cục bộ; DS Workspace huấn luyện model riêng với luồng w
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
  box/.style={draw=Frame,fill=Pale,align=center,font=\small,text width=4cm,minimum height=1.05cm},
- arr/.style={-{Latex[length=2mm]},draw=Brand},
+ arr/.style={-{Latex[length=2mm]},draw=Diagram},
  node distance=.7cm and 1.0cm]
 \node[box] (browser) {Trình duyệt\\User / Data Scientist / Admin};
 \node[box,below=of browser] (api) {FastAPI\\Session, quyền, kiểm tra đầu vào};
@@ -63,7 +63,7 @@ còn review dùng ID dự đoán để tìm đúng quan sát cần cập nhật.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
 box/.style={draw=Frame,fill=Pale,align=left,text width=4.8cm,font=\small,minimum height=1.65cm},
-arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=1.0cm and 1.65cm]
+arr/.style={-{Latex[length=2mm]},draw=Diagram},node distance=1.0cm and 1.65cm]
 \node[box] (user) {\textbf{Account}\\id, name, email\\role, password hash\\locked};
 \node[box,right=of user] (prediction) {\textbf{Prediction}\\id, user id, metrics\\score, label, threshold\\model version};
 \node[box,below=of user] (model) {\textbf{Model bundle / registry}\\version, artifact hash\\schema, estimator\\evaluation, reference};
@@ -91,7 +91,7 @@ artifact được ghi vào file tạm rồi thay bằng thao tác atomic; log JS
 \clearpage
 \section{Luồng request cho một dự đoán}
 \begin{figure}[H]\centering
-\begin{tikzpicture}[x=1cm,y=.62cm,font=\small,arr/.style={-{Latex[length=2mm]},draw=Brand}]
+\begin{tikzpicture}[x=1cm,y=.62cm,font=\small,arr/.style={-{Latex[length=2mm]},draw=Diagram}]
 \foreach \x/\name in {0/Browser,4/API,8/Model,12/Storage}{
   \node[draw=Frame,fill=Pale,minimum width=2.4cm,minimum height=.7cm] at (\x,0) {\name};
   \draw[Frame,dashed] (\x,-.7) -- (\x,-13);
