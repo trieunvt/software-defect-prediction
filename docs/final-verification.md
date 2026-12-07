@@ -1,26 +1,22 @@
-# Kiểm tra báo cáo tổng kết
+# Kiểm tra tài liệu
 
-Bản mở rộng tổng hợp hai báo cáo mockups/UI, review bốn điểm yếu, EDA và yêu cầu cuối kỳ. Report có 56 trang, 41 hình; reproduction manual có 12 trang.
+Các yêu cầu được đối chiếu tại các chương sau:
 
 | Yêu cầu | Vị trí |
 |---|---|
-| Stakeholders và lợi ích | Chương 1 |
-| Lý thuyết thuật toán | Chương 2 |
-| Thiết kế hệ thống | Chương 3 |
-| Dataset, EDA và tiền xử lý | Chương 4, 5 và phụ lục A |
+| Các bên liên quan và lợi ích | Chương 1 |
+| Thuật toán | Chương 2 |
+| Thiết kế | Chương 3 |
+| Dataset, EDA, tiền xử lý | Chương 4, 5 và phụ lục |
 | Train/deploy | Chương 5 |
-| Metrics, ROC/PR và confusion matrix | Chương 6 |
-| Tổng hợp UI và các cải tiến | Chương 7, 8 |
-| Kiểm chứng và đối chiếu specs | Chương 9, phụ lục B |
-| Drive và YouTube | Header mọi trang sau bìa |
-| Email và Zalo | Cột liên hệ thêm trên bìa gốc; manual |
+| Metrics và biểu đồ | Chương 6 |
+| UI và cải tiến sau review | Chương 7, 8 |
+| Kiểm thử, FR-01 đến FR-08 | Chương 9 |
+| Drive/YouTube | Header sau bìa |
+| Email/Zalo | Bìa và manual, cỡ chữ 12 |
 
-Bìa lấy trực tiếp trang đầu PDF đã duyệt, giữ tên trường, môn, đề tài, giảng viên, sinh viên và tháng 10 năm 2026. Chỉ thêm cột email/Zalo cạnh sinh viên.
+Script audit kiểm tra liên kết, liên hệ, số liệu, notebook và màu PDF. Màu được kiểm tra trên từng trang render và số kênh màu của ảnh nhúng. Chú giải biểu đồ nằm ngoài vùng dữ liệu; confusion matrix tắt grid để đường kẻ không đè số. Các trang có sơ đồ được xem lại sau build.
 
-Lượt kiểm tra nội dung đối chiếu header, liên hệ, các chương, notebook, hash dataset, các bước làm sạch, split và sáu metrics được chấm lại từ model. Script audit ghi kết quả trong thư mục build hoặc vị trí người chạy chỉ định.
+Manual giữ các lệnh tái lập và kết quả cần đối chiếu. Builder chỉ xuất hai PDF và manual Markdown; không đóng gói materials khác vào folder nộp.
 
-Lượt tái lập dùng source export từ Git: chạy lại EDA, notebook, baseline, biểu đồ vector và biên dịch tài liệu. Hai URL được thử bằng cấu hình tạm để kiểm tra hyperlink trong header; cấu hình bàn giao vẫn để trống. Các hình và trang được kiểm tra bố cục, không chỉ kiểm tra việc compile.
-
-Bộ kiểm thử đạt 70/70. Chromium đã chạy CSV lỗi/đúng, feedback, explanations, monitoring và A → B → A trên instance demo riêng. Hình khoa học dùng cùng baseline đã ghi; dữ liệu demo không được coi là holdout.
-
-Builder chỉ ghi Final_Report.pdf, Reproduction_Manual.pdf và Reproduction_Manual.md. Không đóng gói Dataset, Code, Models, Results hoặc Audits vào folder nộp. Thành viên tự chuẩn bị materials, video và quyền truy cập. Chưa kiểm tra quyền Drive/YouTube thật khi URL vẫn là template.
+Lịch sử Git được kiểm tra theo patch-id và các file được kiểm tra theo SHA-256: không có commit trùng patch hoặc file được track trùng byte. Các release cũ được giữ. Bảng chức năng lặp và đoạn bàn luận ngoài phần đã thực hiện đã được gộp trong nguồn báo cáo.

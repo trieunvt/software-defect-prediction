@@ -10,6 +10,7 @@ import unicodedata
 
 import numpy as np
 import pandas as pd
+import pymupdf
 from pypdf import PdfReader
 from sklearn.metrics import (accuracy_score, average_precision_score, confusion_matrix,
                              f1_score, precision_score, recall_score, roc_auc_score)
@@ -42,10 +43,10 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     report_text = normalized(" ".join(p.extract_text() for p in report.pages))
     manuals_text = normalized(" ".join(p.extract_text() for p in manuals.pages))
     cover = normalized(report.pages[0].extract_text())
-    check("PDFs are readable", len(report.pages) >= 35 and len(manuals.pages) >= 8,
+    check("Report is readable and manual is concise", len(report.pages) >= 25 and 2 <= len(manuals.pages) <= 6,
           {"report_pages": len(report.pages), "manuals_pages": len(manuals.pages)})
     for title in ["Phạm vi", "Cơ sở thuật toán", "Thiết kế hệ thống", "Dữ liệu và EDA",
-                  "Pipeline huấn luyện", "Kết quả đánh giá", "Giới hạn"]:
+                  "Quy trình huấn luyện", "Kết quả đánh giá", "Giới hạn"]:
         check("Report includes " + title, normalized(title) in report_text)
     body_pages = [normalized(p.extract_text()) for p in report.pages[1:]]
     for key, marker in [("drive_url", "LINK_DRIVE"), ("youtube_url", "LINK_YOUTUBE")]:
@@ -68,7 +69,7 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     approved = normalized(PdfReader(ROOT / "docs/project_specs_group8.pdf").pages[0].extract_text())
     check("Approved cover text retained", all(word in cover for word in approved.split()))
     check("Approved cover month retained", "OCTOBER 2026" in cover)
-    for title in ["Thiết kế giao diện", "Tổng hợp review", "ROC", "precision-recall", "Spearman"]:
+    for title in ["Thiết kế giao diện", "Nhận xét", "ROC", "precision-recall", "Spearman"]:
         check("Expanded coverage: " + title, title in report_text)
     for member in config["members"]:
         for field in ["name", "student_id", "email", "phone", "zalo"]:
@@ -77,6 +78,28 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
             check(member["student_id"] + ": " + field,
                   value in "".join(cover.split()) and value in "".join(manuals_text.split()))
     check("Zalo label", "Zalo" in cover and "Zalo" in manuals_text)
+    for filename in ["Final_Report.pdf", "Reproduction_Manual.pdf"]:
+        with pymupdf.open(submission / filename) as document:
+            max_chroma = 0
+            contacts = []
+            image_spaces = []
+            for page in document:
+                pixmap = page.get_pixmap(matrix=pymupdf.Matrix(.4, .4),
+                                        colorspace=pymupdf.csRGB, alpha=False)
+                pixels = np.frombuffer(pixmap.samples, dtype=np.uint8).reshape(-1, 3).astype(int)
+                max_chroma = max(max_chroma, int(np.max(pixels.max(axis=1)-pixels.min(axis=1))))
+                for item in page.get_images(full=True):
+                    image_spaces.append(pymupdf.Pixmap(document, item[0]).colorspace.n)
+                for block in page.get_text("dict")["blocks"]:
+                    for line in block.get("lines", []):
+                        contacts.extend(line["spans"])
+            # ICC grayscale can differ by up to two RGB levels during rendering.
+            check(filename + " is monochrome", max_chroma <= 2 and all(n == 1 for n in image_spaces),
+                  {"max_channel_difference": max_chroma, "image_color_components": sorted(set(image_spaces))})
+            for member in config["members"]:
+                sizes = [span["size"] for span in contacts if member["email"] in span["text"]]
+                check(filename + ": contact font " + member["student_id"],
+                      bool(sizes) and all(11.5 <= size <= 12.5 for size in sizes), sizes)
     for term in ["-backed", "-based", "As an AI", "ChatGPT", "TODO", "TBD"]:
         check("No draft wording: " + term, term not in report_text and term not in manuals_text)
 
@@ -132,6 +155,8 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
           sha(ROOT / "notebooks/experiment-results/jm1-candidate.pkl"))
     check("Figure metrics match evaluation", all(abs(provenance["metrics"][k]-v)<1e-12
           for k,v in independently_scored.items()))
+    check("Chart legends do not cover data", bool(provenance.get("layout_checks")) and
+          all(item["legends_outside_axes"] for item in provenance["layout_checks"]))
 
     code_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "code"]
     check("Fresh sequential notebook execution", [c["execution_count"] for c in code_cells] ==

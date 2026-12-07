@@ -53,11 +53,8 @@ Có \FN{} module lỗi bị bỏ sót. Với precision \Precision{},
 một cảnh báo vẫn cần được xác minh bằng test case hoặc review.
 Recall \Recall{} cho thấy model hiện tại chưa phù hợp làm bước chặn lỗi duy nhất.
 
-Accuracy \Accuracy{} thấp hơn \MajorityAccuracy{} của cách luôn đoán Clean,
-trong khi F1 của lớp lỗi cao hơn 0. Hai quan sát này cần được trình bày cùng
-nhau: model có nhận ra một phần lỗi, nhưng còn đánh đổi giữa cảnh báo nhầm
-và bỏ sót. Không có bằng chứng từ lần đánh giá này để kết luận tiết kiệm
-chi phí hoặc cải thiện chất lượng phần mềm ở một dự án khác.
+Accuracy là \Accuracy{}, thấp hơn \MajorityAccuracy{} của cách luôn
+đoán Clean. Random Forest có F1 lớp lỗi \FOne{}, còn baseline so sánh có F1 bằng 0.
 
 \section{Tách holdout, importance và feedback}
 Holdout được giữ riêng khi fit model và chỉ dùng báo cáo baseline đã cố định.
@@ -74,10 +71,7 @@ Dữ liệu thuộc một nguồn JM1; chưa đánh giá khả năng chuyển sa
 Loại nhãn mâu thuẫn và khử lặp trước chia tập giảm rò rỉ do vector lặp,
 nhưng cũng thay đổi quần thể so với dữ liệu gốc.
 
-Baseline chưa có cross-validation để chọn model, chưa hiệu chỉnh xác suất
-và chưa tối ưu threshold theo chi phí FN/FP. Các việc đó cần dùng phần train
-hoặc một validation set riêng và giữ một test set cuối để đánh giá.
-Không dùng F1 holdout hiện tại làm mục tiêu thử ngưỡng nhiều lần rồi báo cáo
-như một lần kiểm tra độc lập.
+Baseline dùng một lần chia train/test, chưa chọn model bằng
+cross-validation, chưa hiệu chỉnh xác suất hoặc tối ưu ngưỡng theo chi phí.
 
 \input{sections/06_curves}

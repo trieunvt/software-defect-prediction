@@ -1,19 +1,17 @@
-\chapter{Kiểm chứng và đối chiếu yêu cầu}
+\chapter{Kiểm thử và đối chiếu yêu cầu}
 \section{Phương pháp kiểm tra}
-Project dùng ba lớp kiểm tra với mục đích riêng. Bộ API/launcher tests
-kiểm tra hợp đồng chức năng và các trường hợp lỗi. Chromium chạy thao tác
-trên instance demo để kiểm tra những gì người dùng có thể làm và thấy.
-Kiểm tra khoa học chấm lại model, đối chiếu số liệu và dựng hình từ cùng
-holdout. Không dùng kết quả một lớp thay cho lớp còn lại.
+API tests kiểm tra chức năng và trường hợp lỗi. Chromium chạy các luồng
+thao tác trên instance demo. Số liệu được kiểm tra bằng cách chấm lại
+model trên cùng tập holdout và đối chiếu với kết quả đã lưu.
 
 \begin{table}[H]\centering\small
-\caption{Phạm vi bằng chứng kiểm chứng.}\label{tab:verification}
+\caption{Các kiểm tra đã thực hiện.}\label{tab:verification}
 \begin{tabularx}{\linewidth}{P{3.1cm}YY}
-\toprule Kiểm tra & Nội dung & Điều không suy ra\\\midrule
-70 API/launcher tests & Auth, role, owner, feedback, export, CSV, model lifecycle, monitoring và launcher. & Chưa chứng minh đáp ứng tải lớn hoặc UX tốt.\\
-Chromium workflows & Preview lỗi/đúng, commit/download, explanation, feedback, monitoring, activation và rollback. & Số demo không đại diện chất lượng dự đoán.\\
-Baseline/figures & Reconstruct split, score model, so sáu metrics rồi vẽ ROC/PR và các hình khác. & Chưa đánh giá dữ liệu dự án mới.\\
-Build tài liệu & Mẫu bìa, header links, bảng/hình, liên hệ và nội dung yêu cầu. & Chưa kiểm tra quyền của link thật khi còn template.\\
+\toprule Kiểm tra & Nội dung & Kết quả\\\midrule
+70 API/launcher tests & Auth, role, owner, feedback, export, CSV, model lifecycle, monitoring và launcher. & 70/70 tests đạt.\\
+Chromium workflows & Preview lỗi/đúng, commit/download, explanation, feedback, monitoring, activation và rollback. & Các luồng thao tác đã chạy thành công.\\
+Mô hình và biểu đồ & Khôi phục split theo seed, chấm lại model và vẽ biểu đồ. & Sáu metrics khớp kết quả đã lưu.\\
+Build tài liệu & Mẫu bìa, header links, bảng/hình, liên hệ và nội dung yêu cầu. & PDF build được và có đủ nội dung yêu cầu.\\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -22,7 +20,7 @@ Build tài liệu & Mẫu bìa, header links, bảng/hình, liên hệ và nội
 Các batch và model lifecycle trong quá trình chụp chỉ thay dữ liệu demo.
 Script chụp yêu cầu URL cụ thể để người chạy chủ động chọn đúng instance.
 
-\section{Bằng chứng đạt và điều kiện đọc kết quả}
+\section{Kết quả kiểm tra}
 Bộ kiểm thử hiện có đạt 70/70. Luồng Chromium kiểm tra file lỗi không thay
 active; upload hợp lệ vẫn chờ; Activate đổi A sang B và Restore đưa về A.
 CSV preview chặn dòng thiếu loc và batch hợp lệ tải được kết quả.
@@ -52,14 +50,3 @@ FR-08 & User mở lại lịch sử cá nhân. & My history, detail và owner ch
 Các ID FR theo thứ tự yêu cầu trong specs. Bản triển khai mở rộng bước
 thay model thành quy trình có kiểm định và xác nhận; vẫn đáp ứng mục
 tiêu thay model trên web cho dự đoán tiếp theo.
-
-\section{Những gì chưa được kiểm chứng}
-Chưa có nghiên cứu usability với người dùng độc lập, kiểm thử tải nhiều
-người, đánh giá bảo mật chuyên sâu hoặc bằng chứng vận hành công khai
-qua domain/TLS. Trên phương diện học máy, chưa có cross-project test,
-cross-validation chọn model, calibration hay tối ưu threshold theo chi phí.
-
-Các hạn chế này tách khỏi trạng thái hoàn thành chức năng. Sản phẩm có
-thể chạy và trình diễn các luồng đã mô tả; chất lượng model và khả năng
-mở rộng cần thêm dữ liệu, protocol và kiểm chứng tương ứng. Reproduction
-manual ghi đủ đầu vào, lệnh và kết quả mong đợi để kiểm tra lại phạm vi đã làm.

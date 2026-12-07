@@ -54,32 +54,3 @@ metric như một phép so sánh cùng đơn vị.
 \Figure{.49\textheight}{distributions_3.pdf}{Bảy metrics cuối: code counts, toán tử/toán hạng và nhánh.}
 Các cột có nhiều giá trị 0 vẫn được giữ. Không có bước cắt outlier hoặc
 gán giá trị 0 cho missing trong các hình.
-
-\chapter{Đối chiếu yêu cầu và khả năng tái lập}
-\begin{table}[H]\centering\small
-\caption{Các yêu cầu nộp và vị trí trong báo cáo cuối.}
-\begin{tabularx}{\linewidth}{P{5.7cm}Y}
-\toprule Yêu cầu & Nội dung đáp ứng\\\midrule
-Stakeholders và lợi ích & Chương 1: công việc, lợi ích và phạm vi.\\
-Lý thuyết thuật toán & Chương 2: cây, Random Forest, giải thích và PSI.\\
-Thiết kế hệ thống & Chương 3: kiến trúc, dữ liệu, request, API và vận hành.\\
-Dataset và preprocessing & Chương 4, 5, phụ lục A: EDA, làm sạch và split.\\
-Train/deployment pipeline & Chương 5: train offline, bundle, kiểm định và phục hồi.\\
-Evaluation có metrics & Chương 6: bảng, ROC/PR, confusion matrix và score.\\
-Drive: Dataset, Code, Manuals & Template/URL trong header sau bìa; thành viên chuẩn bị Drive.\\
-YouTube demo & Template/URL thứ hai trong header; thành viên quay/upload.\\
-Email, Zalo sinh viên & Cột liên hệ thêm trên bìa; lặp trong manual.\\
-Tổng hợp báo cáo tiến độ & Chương 1, 7, 8: wireframe, UI và bốn thay đổi sau review.\\
-\bottomrule
-\end{tabularx}
-\end{table}
-\section{Tái lập số liệu và hình}
-Manual chỉ rõ môi trường và thứ tự chạy EDA, train, dựng biểu đồ, chụp UI,
-kiểm thử và biên dịch. Biểu đồ khoa học dùng dữ liệu gốc hoặc baseline;
-ảnh UI dùng instance demo riêng. Ảnh lịch sử là tư liệu đã giữ trong
-source, không mô phỏng trạng thái cũ bằng dữ liệu hiện tại.
-
-Source gồm notebook đã chạy và script xuất kết quả. Outputs phân tích
-được ignore để tái tạo; ảnh UI của report được version để có thể build
-mà không thay workspace thật. Các URL để template cho đến khi thành viên
-chuẩn bị xong nội dung và quyền truy cập.

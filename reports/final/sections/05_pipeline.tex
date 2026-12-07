@@ -1,4 +1,4 @@
-\chapter{Pipeline huấn luyện và triển khai}
+\chapter{Quy trình huấn luyện và triển khai}
 \section{Làm sạch và chia dữ liệu}
 Pipeline trong \Code{app/ml.py} kiểm tra schema, chuyển 21 metrics sang số,
 đổi nhãn thành 0/1, rồi loại các dòng không hữu hạn hoặc âm.
@@ -16,8 +16,7 @@ Vector lặp còn lại & 1\,260 & \CleanRows\\
 \end{tabularx}
 \end{table}
 Không có vector trùng xuất hiện ở cả train và holdout sau cách xử lý này.
-Tuy nhiên, việc loại các nhóm nhãn mâu thuẫn thu hẹp quần thể;
-kết quả chỉ mô tả tập đã làm sạch, không suy rộng trực tiếp sang mọi module JM1.
+Kết quả đánh giá dùng tập đã làm sạch, không dùng toàn bộ CSV gốc.
 
 Tập được chia phân tầng 80/20, seed 261: \TrainRows{} mẫu train và
 \TestRows{} mẫu holdout. Model chỉ fit trên train. Không có bước chuẩn hóa,
@@ -33,7 +32,7 @@ Kết quả xuất gồm \Code{evaluation.json}, \Code{confusion\_matrix.csv},
 
 Các tham số được cố định để tái lập. Khi bổ sung feedback, CLI có thể gộp
 quan sát mới theo 21 đầu vào, ưu tiên review mới nhất rồi chia lại dữ liệu.
-Đây là thí nghiệm mới; không được dùng lại số liệu holdout cũ để mô tả model đã retrain.
+Kết quả retrain được xuất riêng theo model mới.
 \Figure{.28\textheight}{cleaning_and_split.pdf}{Số module còn lại qua các bước; hai thanh cuối là hai phần của tập 8.731 mẫu.}\label{fig:cleaning}
 
 \section{Từ artifact đến model phục vụ}
@@ -67,15 +66,14 @@ Candidate hợp lệ chưa thay active model. Khi người dùng xác nhận, h�
 kiểm tra hash và expected version rồi cập nhật file/cache. Rollback kiểm định
 archive trước khi phục hồi version. Dự đoán cũ vẫn liên kết với model ban đầu.
 
-Giới hạn tiến trình và allowlist không tạo môi trường cô lập bảo mật hoàn chỉnh.
-Chỉ nhận pickle từ nguồn tin cậy. Kiểm định tương thích không chứng minh
-candidate tốt hơn model cũ; cần đánh giá chất lượng riêng trước khi triển khai.
+Ứng dụng chỉ nhận pickle từ nguồn tin cậy. Bước kiểm định kiểm tra
+khả năng chạy và schema; chất lượng dự đoán được đánh giá riêng.
 
 \section{Nội dung artifact và điều kiện tái lập}
 \begin{table}[H]\centering\small
 \caption{Các thành phần của model bundle.}\label{tab:bundle}
 \begin{tabularx}{\linewidth}{P{3.2cm}YY}
-\toprule Thành phần & Công dụng & Điều cần giữ\\\midrule
+\toprule Thành phần & Công dụng & Thông tin liên quan\\\midrule
 Estimator & Chạy predict\_proba. & Phiên bản scikit-learn phù hợp.\\
 Feature keys/schema & Ghép cột CSV, trường UI và vector model. & Đúng 21 trường và thứ tự.\\
 Threshold & Từ score tạo nhãn. & Cùng ngưỡng khi chấm và phục vụ.\\
@@ -97,9 +95,7 @@ Random Forest. Dữ liệu runtime tách khỏi mã nguồn và kết quả phâ
 Export phản hồi chứa 21 metrics gốc, model version, nhãn dự đoán,
 Correct/Incorrect, nhãn quan sát và ghi chú. Khi retrain, CLI có thể gộp
 dữ liệu đã review, ưu tiên quan sát mới nhất khi đầu vào lặp rồi chia lại
-tập. Đây là thí nghiệm mới, cần lưu artifact và kết quả riêng.
-Feedback do người dùng chọn có thể lệch về các lỗi dễ thấy; review queue
-chỉ nhắc lấy mẫu, chưa loại bỏ được thiên lệch phản hồi.
+tập. Kết quả được lưu riêng cho lần huấn luyện đó.
 
 Trong báo cáo, chất lượng định lượng lấy từ baseline không gộp feedback.
 Luồng retrain hoàn thành chu trình hệ thống; chưa có thử nghiệm đối chứng

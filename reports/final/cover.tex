@@ -1,14 +1,19 @@
-% Preserve the approved first page; add only the contact column.
+% The approved cover is retained; only the student block is typeset again.
 \includepdf[pages=1,fitpaper=true,pagecommand={
   \thispagestyle{empty}
   \begin{tikzpicture}[remember picture,overlay]
-    \node[anchor=north west,inner sep=0,font=\fontsize{7}{8}\selectfont\bfseries]
-      at ([xshift=462bp,yshift=-616bp]current page.north west) {Email / Zalo};
-    \node[anchor=north west,inner sep=0,align=left,font=\fontsize{7}{8.5}\selectfont]
-      at ([xshift=462bp,yshift=-630bp]current page.north west)
-      {\CoverEmailOne\\Zalo: \CoverZaloOne};
-    \node[anchor=north west,inner sep=0,align=left,font=\fontsize{7}{8.5}\selectfont]
-      at ([xshift=462bp,yshift=-652bp]current page.north west)
-      {\CoverEmailTwo\\Zalo: \CoverZaloTwo};
+    \node[anchor=north west,inner sep=0,align=left]
+      at ([xshift=173bp,yshift=-630bp]current page.north west) {%
+      \fontsize{12}{14}\selectfont
+      \renewcommand{\arraystretch}{1}
+      \setlength{\tabcolsep}{0pt}
+      \begin{tabular}{@{}p{68bp}p{168bp}l@{}}
+      Student(s): & \CoverNameOne & \CoverStudentIdOne\\
+      & \multicolumn{2}{@{}l}{Email: \CoverEmailOne}\\
+      & \multicolumn{2}{@{}l}{Zalo: \CoverZaloOne}\\[2pt]
+      & \CoverNameTwo & \CoverStudentIdTwo\\
+      & \multicolumn{2}{@{}l}{Email: \CoverEmailTwo}\\
+      & \multicolumn{2}{@{}l}{Zalo: \CoverZaloTwo}
+      \end{tabular}};
   \end{tikzpicture}
-}]{../../docs/project_specs_group8.pdf}
+}]{generated/cover-base.pdf}

@@ -1,6 +1,6 @@
 \clearpage
 \section{ROC và precision-recall trên holdout}
-\Figure{.40\textheight}{roc_precision_recall.pdf}{Đường cong tính lại từ score của 1.747 mẫu holdout; không train lại hoặc chọn threshold mới.}\label{fig:roc-pr}
+\Figure{.45\textheight}{roc_precision_recall.pdf}{ROC và precision-recall của 1.747 mẫu kiểm tra.}\label{fig:roc-pr}
 Ở đường ROC, trục ngang là tỷ lệ cảnh báo nhầm trong lớp Clean, còn trục
 dọc là tỷ lệ nhận ra module Defective. Đường chéo minh họa score hằng.
 ROC-AUC \ROCAUC{} cho biết khả năng xếp hạng có tín hiệu, nhưng không
@@ -13,22 +13,17 @@ theo định nghĩa của
 \href{https://scikit-learn.org/1.7/modules/model_evaluation.html}{scikit-learn}.
 Hai đường cong dùng chung model và tập dữ liệu với Bảng~\ref{tab:metrics}.
 
-Các điểm ở nhiều ngưỡng chỉ mô tả đầu ra đã có. Báo cáo không lựa chọn
-một ngưỡng tốt nhất trên đường cong này để cập nhật model phục vụ.
+Ngưỡng phân loại được giữ ở 0,5 trong cả đánh giá và phục vụ.
 
 \clearpage
 \section{Ma trận nhầm lẫn và các lỗi thực tế}
-\Figure{.33\textheight}{confusion_matrix.pdf}{Ma trận theo số lượng và chuẩn hóa trong từng lớp thực tế.}\label{fig:confusion-plot}
+\Figure{.29\textheight}{confusion_matrix.pdf}{Ma trận theo số lượng và chuẩn hóa trong từng lớp thực tế.}\label{fig:confusion-plot}
 Trong 1.364 mẫu Clean, model giữ đúng 1.249 mẫu và cảnh báo nhầm 115 mẫu.
 Trong 383 mẫu Defective, model tìm được 112 mẫu và bỏ sót 271 mẫu.
 Hình chuẩn hóa cho thấy khả năng nhận đúng hai lớp khác nhau đáng kể
 tại threshold hiện tại.
 
-Một cảnh báo nhầm có thể làm nhóm QA kiểm tra thêm một module; một lỗi
-bỏ sót có thể bị xem xét muộn. Chưa có số liệu về chi phí hai trường hợp
-này, nên chưa kết luận được lợi ích ròng trong tổ chức cụ thể.
-
-\Figure{.24\textheight}{metric_comparison.pdf}{So sánh với cách luôn đoán Clean; ROC-AUC và AP của baseline so sánh dùng score hằng.}\label{fig:comparison}
+\Figure{.36\textheight}{metric_comparison.pdf}{So sánh với cách luôn đoán Clean; ROC-AUC và AP của baseline so sánh dùng score hằng.}\label{fig:comparison}
 F1 lớp lỗi cao hơn 0 nhưng accuracy không vượt baseline đa số. Vì vậy
 không thể chọn riêng một cột để mô tả toàn bộ chất lượng.
 
@@ -48,10 +43,3 @@ hiểu như xác suất thực tế đã hiệu chuẩn.
 Script dựng hình chấm lại model trên split đã ghi, đối chiếu từng metric
 với metadata rồi mới xuất hình. Score theo từng dòng holdout được lưu
 cùng kết quả phân tích để kiểm tra lại ROC, PR và threshold.
-Cách này tránh trường hợp bảng và hình lấy từ hai model khác nhau.
-
-Một đánh giá tiếp theo cần xác định trước mục tiêu recall, ngân sách
-cảnh báo nhầm và dữ liệu đánh giá mới. Khi bổ sung thuật toán, chọn
-feature hoặc threshold, phải tách phần chọn cấu hình khỏi test cuối.
-Các hình hiện tại là bằng chứng cho baseline đã chốt, không phải kết
-quả của một quá trình tối ưu.

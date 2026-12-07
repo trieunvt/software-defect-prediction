@@ -2,7 +2,6 @@
 import argparse
 import csv
 import json
-import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,6 +9,23 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "reports" / "final"
+
+def prepare_cover():
+    import pymupdf
+    with pymupdf.open(ROOT / "docs/project_specs_group8.pdf") as doc:
+        doc.select([0])
+        page = doc[0]
+        page.add_redact_annot(pymupdf.Rect(169, 626, 587, 724), fill=(1, 1, 1))
+        page.apply_redactions(images=0, graphics=0, text=0)
+        doc.save(REPORT / "generated/cover-base.pdf", garbage=4, deflate=True)
+
+
+def monochrome(source, target):
+    import pymupdf
+    with pymupdf.open(source) as doc:
+        for page in doc:
+            page.recolor(components=1)
+        doc.save(target, garbage=4, deflate=True)
 
 
 def escape(text):
@@ -48,16 +64,9 @@ def generate(config, eda, metadata):
         else:
             display = r"\textcolor{Brand}{\texttt{[" + escape(marker) + "]}}"
         information.append(r"\newcommand{\%s}{%s}" % (macro, display))
-    rows = []
-    for member in config["members"]:
-        rows.extend([
-            escape(member["name"]) + " & " + escape(member["student_id"]) + r"\\",
-            r"\multicolumn{2}{l}{\small Email: \href{mailto:" + escape(member["email"]) +
-            "}{" + escape(member["email"]) + r"}}\\",
-            r"\multicolumn{2}{l}{\small Điện thoại / Zalo: " + escape(member["phone"]) + r"}\\[5pt]",
-        ])
-    information.append(r"\newcommand{\StudentRows}{" + "\n".join(rows) + "}")
     for member, suffix in zip(config["members"], ["One", "Two"]):
+        information.append(r"\newcommand{\CoverName" + suffix + "}{" + escape(member["name"]) + "}")
+        information.append(r"\newcommand{\CoverStudentId" + suffix + "}{" + escape(member["student_id"]) + "}")
         information.append(r"\newcommand{\CoverEmail" + suffix + "}{" + escape(member["email"]) + "}")
         information.append(r"\newcommand{\CoverZalo" + suffix + "}{" + escape(member["zalo"]) + "}")
     (generated / "information.tex").write_text("\n".join(information) + "\n")
@@ -127,9 +136,10 @@ def build(output, config_path):
     eda = json.loads((ROOT / "analysis/outputs/summary.json").read_text())
     metadata = json.loads((ROOT / "notebooks/experiment-results/evaluation.json").read_text())
     generated = generate(config, eda, metadata)
+    prepare_cover()
     latex(REPORT / "main.tex")
     output.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(REPORT / "main.pdf", output / "Final_Report.pdf")
+    monochrome(REPORT / "main.pdf", output / "Final_Report.pdf")
 
     manuals = output
     content = (ROOT / "docs/final-manuals.md").read_text()
@@ -155,17 +165,15 @@ def build(output, config_path):
     subprocess.run(["pandoc", "--from=markdown", "--to=latex", "--no-highlight",
                     "--shift-heading-level-by=-1", "-o", str(body)],
                    input=content.split("\n", 1)[1], text=True, check=True)
-    body.write_text(re.sub(r"(\\section\{11\.[^}]+\})",
-                           lambda match: r"\clearpage" + match.group(1), body.read_text()))
-    manual_tex = r"""\documentclass[11pt,a4paper]{article}
+    manual_tex = r"""\documentclass[12pt,a4paper]{article}
 \usepackage[T5]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[vietnamese]{babel}
 \usepackage[a4paper,margin=2.3cm,headheight=15pt]{geometry}
 \usepackage{amsmath,graphicx,array,tabularx,longtable,booktabs,calc,xcolor,fancyvrb,fancyhdr}
 \usepackage[unicode]{hyperref}
-\definecolor{Brand}{HTML}{255776}
-\hypersetup{colorlinks=true,urlcolor=Brand,linkcolor=Brand,pdftitle={Manuals tái lập ModuleScope},pdfauthor={Nguyen Tran Phuoc; Nguyen Vo Thai Trieu}}
+\definecolor{Brand}{gray}{0}
+\hypersetup{colorlinks=true,urlcolor=Brand,linkcolor=Brand,pdftitle={Hướng dẫn tái lập ModuleScope},pdfauthor={Nguyen Tran Phuoc; Nguyen Vo Thai Trieu}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \providecommand{\passthrough}[1]{#1}
 \RecustomVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\footnotesize}
@@ -174,32 +182,15 @@ def build(output, config_path):
 \setcounter{secnumdepth}{0}
 \setcounter{tocdepth}{2}
 \pagestyle{fancy}
-\fancyhf{}\fancyhead[L]{ModuleScope}\fancyhead[R]{Manuals tái lập}\fancyfoot[C]{\thepage}
+\fancyhf{}\fancyhead[L]{ModuleScope}\fancyhead[R]{Hướng dẫn tái lập}\fancyfoot[C]{\thepage}
 \begin{document}
-\begin{titlepage}
-\centering
-\vspace*{3cm}
-{\Large ModuleScope\par}
-\vspace{1.2cm}
-{\Huge\bfseries Hướng dẫn tái lập\par}
-\vspace{.6cm}
-{\large Dữ liệu, mô hình, giao diện và báo cáo\par}
-\vspace{1.3cm}
-\begin{minipage}{.78\linewidth}
-Tài liệu đi kèm báo cáo tổng kết dự án Software Defect Prediction.
-Các lệnh và kết quả mong đợi được trình bày theo thứ tự thực hiện.
-Dùng môi trường demo riêng khi cần chụp giao diện hoặc kiểm tra model.
-\end{minipage}
-\vfill
-Tháng 12 năm 2026
-\end{titlepage}
-\tableofcontents\clearpage
+\begin{center}{\LARGE\bfseries Hướng dẫn tái lập ModuleScope}\end{center}
 \input{manual-body.tex}
 \end{document}
 """
     (generated / "manual.tex").write_text(manual_tex)
     latex(generated / "manual.tex")
-    shutil.copy2(generated / "manual.pdf", manuals / "Reproduction_Manual.pdf")
+    monochrome(generated / "manual.pdf", manuals / "Reproduction_Manual.pdf")
 
     print("Built:", output / "Final_Report.pdf", "and", manuals / "Reproduction_Manual.pdf")
     print("Only report and manual files were written; submission materials are prepared separately.")

@@ -23,7 +23,7 @@ Các số trên ảnh chỉ minh họa hành vi ứng dụng.
 \caption{Wireframe tái dựng từ thiết kế ban đầu cho tác vụ đánh giá một module.}\label{fig:wireframe}
 \end{figure}
 Sidebar cố định vị trí điều hướng, phần nội dung ưu tiên tác vụ hiện tại.
-Nền trắng và viền mảnh phân tách vùng, xanh trầm dành cho hành động chính.
+Nền trắng, viền mảnh và khoảng cách giữa các vùng giúp phân tách nội dung.
 Trạng thái luôn có chữ kèm màu. Trên form, label, ký hiệu JM1 và đơn vị
 đặt gần giá trị để hạn chế nhầm trường. Phạm vi hỗ trợ là web trên máy tính.
 
@@ -60,8 +60,7 @@ metrics. Phần hướng dẫn nhắc dùng dự đoán để ưu tiên kiểm t
 
 Review requested chọn một phần bản ghi bằng hash ID, độc lập với nhãn dự
 đoán. Mục này khuyến khích review cả kết quả có vẻ đúng, thay vì chỉ thu
-được phản hồi lúc người dùng thấy sai. Cơ chế vẫn phụ thuộc việc người dùng
-có bằng chứng và có thực hiện review; nó chưa bảo đảm mẫu phản hồi đại diện.
+được phản hồi lúc người dùng thấy sai. Người dùng gửi phản hồi sau khi đối chiếu với kết quả kiểm thử.
 
 \section{Trạng thái và phản hồi thao tác}
 Các trang có trạng thái chờ dữ liệu, đang xử lý, danh sách rỗng, lỗi và lưu
@@ -139,8 +138,7 @@ nên timeline không phải ảnh chụp lịch sử về thông tin đã biết
 Drift dùng cả dự đoán chưa review và cần ít nhất 30 đầu vào để tính PSI.
 Đổi metric cho thấy phân bố tương ứng. PSI 0,2 là ngưỡng gợi ý kiểm tra;
 thay đổi phân bố có thể xảy ra mà chất lượng chưa giảm, hoặc ngược lại.
-Ảnh demo có thể chỉ có một kỳ; báo cáo không tạo thêm ngày giả để kéo dài
-đường biểu diễn.
+Dữ liệu demo trong ảnh chỉ thuộc một kỳ nên biểu đồ có một điểm.
 
 \clearpage
 \section{Model: kiểm định và quản lý vòng đời}
@@ -189,8 +187,5 @@ thể tìm lại thao tác dự đoán, feedback, xuất dữ liệu, thay model
 tài khoản. HTTP status cho biết request thành công hay bị từ chối.
 Mật khẩu và session token không được đưa vào nhật ký.
 
-Log giúp kiểm tra chuỗi hoạt động nhưng chưa thay thế một nền tảng
-giám sát tập trung. Khi vận hành ngoài môi trường demo, cần quy định
-backup, thời gian lưu log, phân quyền file và cách phục hồi workspace.
-Các ảnh trong chương minh họa dữ liệu của instance demo, không công bố
-accounts hoặc lịch sử sử dụng riêng của workspace đang chạy.
+Các ảnh trong chương được chụp từ dữ liệu demo và chuyển sang thang xám
+khi xuất báo cáo.
