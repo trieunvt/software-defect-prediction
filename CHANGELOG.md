@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1 - 2026-12-07
+
+- Export the report and manual in monochrome, with 12 pt student contacts on separate lines.
+- Place chart legends outside the data area, remove the confusion-matrix grid and space diagram labels.
+- Shorten the reproduction manual and consolidate repeated report tables and discussion.
+- Audit PDF colors, contact fonts, header links and baseline figures.
+
 ## 1.2.0 - 2026-12-07
 
 - Expand the final report with the initial UI report, review improvements, EDA and final requirements.

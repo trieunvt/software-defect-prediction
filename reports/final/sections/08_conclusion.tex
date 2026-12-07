@@ -1,20 +1,13 @@
 \chapter{Kết luận}
 \section{Kết quả đạt được}
-Project đã xây dựng chu trình phân tích dữ liệu, train Random Forest, đánh giá
-holdout và triển khai lên hệ thống web có phân quyền. EDA được tích hợp thành
-notebook riêng và xuất lại bằng lệnh; raw-data statistics, dữ liệu làm sạch
-và kết quả model được đối chiếu theo đúng protocol của repo.
+Hệ thống đã có đầy đủ các bước phân tích JM1, huấn luyện Random Forest,
+đánh giá trên tập kiểm tra và phục vụ dự đoán qua web. Notebook EDA và
+các script dùng chung dataset được lưu trong repo.
 
 Hệ thống đáp ứng tám yêu cầu chức năng trong phạm vi kiểm thử, có nhập CSV,
 giải thích dự đoán, monitoring và quản lý model hai bước kèm rollback.
 Baseline phát hiện được một phần module lỗi, nhưng recall còn thấp và
-accuracy chưa vượt cách luôn đoán Clean. Giá trị sử dụng hiện tại là một
-tín hiệu hỗ trợ ưu tiên kiểm thử, đi cùng nhận xét chuyên môn.
-
-Hướng phát triển gồm đánh giá trên dự án độc lập, chọn cấu hình/threshold
-bằng validation hoặc cross-validation trên train, kiểm định xác suất và đo
-lợi ích thực tế đối với nhóm kiểm thử. Nâng cấp kiến trúc lưu trữ và session
-cần được thực hiện trước khi mở rộng sang nhiều instance.
+accuracy chưa vượt cách luôn đoán Clean.
 
 \section{Nguồn dữ liệu và tài liệu kỹ thuật}
 \begin{enumerate}[leftmargin=1.5em,itemsep=.3em]

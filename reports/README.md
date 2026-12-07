@@ -2,17 +2,17 @@
 
 ## Final report
 
-The final report combines the initial mockup report, its review update, JM1 EDA and all final requirements. It contains 56 pages and 41 figures: architecture/workflow diagrams, fresh UI screenshots, data analysis and holdout evaluation plots.
+The final report combines the initial mockup report, its review update, JM1 EDA and all final requirements. It includes architecture/workflow diagrams, UI screenshots, EDA and holdout plots. The report and manual are exported in monochrome.
 
-The approved specification supplies the original cover. Only a contact column is added beside its two students. Drive and YouTube links appear in the header of every non-cover page, including chapter openings. Empty URLs render as `[LINK_DRIVE]` and `[LINK_YOUTUBE]`. Contact details and URLs are in `final/submission-config.json`.
+The approved specification supplies the original cover. The student block is typeset on separate lines at 12 pt so email and Zalo remain readable; the rest of the approved layout is retained. Drive and YouTube links appear in the header of every non-cover page, including chapter openings. Empty URLs render as `[LINK_DRIVE]` and `[LINK_YOUTUBE]`. Contact details and URLs are in `final/submission-config.json`.
 
 After reproducing EDA and baseline outputs, run from the repository root:
 
 ```bash
-python3 scripts/build_final_materials.py --output ../final-project-submission
+.venv/bin/python scripts/build_final_materials.py --output ../final-project-submission
 ```
 
-Before building, run `scripts/reproduce_report_figures.py` to create vector charts from the recorded baseline. The build requires Pandoc, pdfLaTeX, latexmk, VnTeX and TikZ. It writes only `Final_Report.pdf`, `Reproduction_Manual.pdf` and `Reproduction_Manual.md`. It does not package datasets, models, ZIPs or audit materials. See [reproduction manual](../docs/final-manuals.md) for the complete workflow.
+Before building, run `scripts/reproduce_report_figures.py` to create vector charts from the recorded baseline. The build requires Pandoc, pdfLaTeX, latexmk, VnTeX, TikZ and PyMuPDF (included in requirements-analysis.txt). It writes only `Final_Report.pdf`, `Reproduction_Manual.pdf` and `Reproduction_Manual.md`. It does not package datasets, models, ZIPs or audit materials. See [reproduction manual](../docs/final-manuals.md) for the complete workflow.
 
 The release PDFs are `outputs/final-report.pdf` and `outputs/final-manuals.pdf`; all build intermediates stay outside Git.
 

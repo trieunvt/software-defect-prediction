@@ -27,28 +27,15 @@ File \Code{feedbacks.csv} được tạo từ đầu vào gốc và phản hồi
 Model active, registry và archive được lưu cùng workspace. Docker giữ các
 file này trong volume; cài native dùng \Code{data/runtime/} và \Code{models/}.
 
-Hệ thống chạy một worker vì session và lock nằm trong tiến trình. Atomic write
-giảm nguy cơ file bị ghi dở, nhưng kiến trúc file hiện tại chưa đáp ứng nhiều
-instance đồng thời. Khi triển khai ngoài localhost cần HTTPS, cấu hình proxy
-tin cậy và cơ chế backup/restore cho toàn bộ workspace.
+Hệ thống chạy một worker vì session và lock nằm trong tiến trình. Ghi file atomic được dùng để tránh file bị ghi dở.
 
 \clearpage
 \section{Phân quyền và mô hình dữ liệu}
-\begin{table}[H]\centering\small
-\caption{Tám yêu cầu chức năng và vị trí thực hiện.}\label{tab:requirements}
-\begin{tabularx}{\linewidth}{P{1.2cm}P{2.7cm}Y}
-\toprule Mã & Vai trò & Màn hình/chức năng\\\midrule
-FR-01 & Admin & Accounts: tạo, sửa, phân quyền, khóa/mở khóa.\\
-FR-02 & Admin & System log: xem, lọc và phân trang sự kiện.\\
-FR-03 & Data Scientist & Performance: metrics, coverage, timeline theo version.\\
-FR-04 & Data Scientist & Model: upload, kiểm định, kích hoạt, rollback.\\
-FR-05 & Data Scientist & Dataset \& feedback: xuất feedback và history CSV.\\
-FR-06 & User & New prediction: một module hoặc nhiều dòng CSV.\\
-FR-07 & User & Kết quả/History: Correct, Incorrect, ghi chú, Save feedback.\\
-FR-08 & User & My history: tìm, lọc và mở chi tiết cá nhân.\\
-\bottomrule
-\end{tabularx}
-\end{table}
+Quyền được kiểm tra tại từng API. User gửi dự đoán và xem dữ liệu cá
+nhân; Data Scientist theo dõi, xuất dữ liệu và quản lý model; Admin quản
+lý tài khoản và log. Tám yêu cầu chức năng được đối chiếu một lần tại
+Bảng~\ref{tab:final-coverage}.
+
 Backend xác định owner từ session và kiểm tra quyền trên từng API.
 Admin và Data Scientist không có quyền gửi dự đoán thay User.
 Password được băm bằng PBKDF2; cookie dùng HttpOnly và SameSite.
@@ -75,15 +62,15 @@ còn review dùng ID dự đoán để tìm đúng quan sát cần cập nhật.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
-box/.style={draw=Frame,fill=Pale,align=left,text width=5.2cm,font=\small,minimum height=1.65cm},
-arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=.85cm and 1.1cm]
-\node[box] (user) {\textbf{Account}\\id, name, email, role\\password hash, locked};
-\node[box,right=of user] (prediction) {\textbf{Prediction}\\prediction id, user id, metrics\\score, label, threshold, version};
-\node[box,below=of user] (model) {\textbf{Model bundle / registry}\\version, artifact hash, schema\\estimator, evaluation, reference};
-\node[box,right=of model] (review) {\textbf{Latest review}\\prediction id, actual defects\\correctness, note, timestamp};
-\node[box,below=of model] (event) {\textbf{Activity event}\\timestamp, actor, kind\\request status, action details};
-\draw[arr] (user) -- node[above,font=\footnotesize]{1 : nhiều} (prediction);
-\draw[arr] (prediction) -- node[right,font=\footnotesize]{0 hoặc 1 review mới nhất} (review);
+box/.style={draw=Frame,fill=Pale,align=left,text width=4.8cm,font=\small,minimum height=1.65cm},
+arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=1.0cm and 1.65cm]
+\node[box] (user) {\textbf{Account}\\id, name, email\\role, password hash\\locked};
+\node[box,right=of user] (prediction) {\textbf{Prediction}\\id, user id, metrics\\score, label, threshold\\model version};
+\node[box,below=of user] (model) {\textbf{Model bundle / registry}\\version, artifact hash\\schema, estimator\\evaluation, reference};
+\node[box,right=of model] (review) {\textbf{Latest review}\\prediction id\\actual defects, correct\\timestamp, note};
+\node[box,below=of model] (event) {\textbf{Activity event}\\timestamp, actor\\kind, request status\\action details};
+\draw[arr] (user) -- node[above,fill=white,inner sep=2pt,font=\footnotesize]{1:n} (prediction);
+\draw[arr] (prediction) -- node[right,fill=white,inner sep=2pt,font=\footnotesize]{0..1} (review);
 \draw[arr] (model.east) -- ++(.3,0) |- (prediction.south west);
 \draw[arr] (user.west) -- ++(-.35,0) |- (event.west);
 \end{tikzpicture}
@@ -99,8 +86,7 @@ Export full history giữ cả những dòng chưa được review, với nhãn 
 Thao tác read/modify/write dùng lock chung trong tiến trình. File JSON và
 artifact được ghi vào file tạm rồi thay bằng thao tác atomic; log JSONL
 được append. Khi đọc log, một dòng cuối bị ghi dở không làm mất khả năng
-đọc các dòng hợp lệ trước đó. Các cơ chế này phù hợp một instance; chúng
-không thay thế cơ sở dữ liệu và lock phân tán khi mở rộng nhiều server.
+đọc các dòng hợp lệ trước đó. Ứng dụng dùng một tiến trình để chia sẻ lock và session.
 
 \clearpage
 \section{Luồng request cho một dự đoán}
@@ -108,23 +94,22 @@ không thay thế cơ sở dữ liệu và lock phân tán khi mở rộng nhi�
 \begin{tikzpicture}[x=1cm,y=.62cm,font=\small,arr/.style={-{Latex[length=2mm]},draw=Brand}]
 \foreach \x/\name in {0/Browser,4/API,8/Model,12/Storage}{
   \node[draw=Frame,fill=Pale,minimum width=2.4cm,minimum height=.7cm] at (\x,0) {\name};
-  \draw[Frame,dashed] (\x,-.7) -- (\x,-10);
+  \draw[Frame,dashed] (\x,-.7) -- (\x,-13);
 }
-\draw[arr] (0,-1.5) -- node[above]{Metrics và tên module} (4,-1.5);
-\node[align=left,font=\footnotesize] at (5.35,-2.65) {Session, vai trò,\\schema và giá trị};
-\draw[arr] (4,-3.7) -- node[above]{Đúng thứ tự 21 metrics} (8,-3.7);
-\draw[arr] (8,-4.8) -- node[above]{Score và nhãn} (4,-4.8);
-\draw[arr] (4,-6) -- node[above]{Đầu vào, version, kết quả} (12,-6);
-\draw[arr] (4,-7.4) -- node[above]{Kết quả và giải thích} (0,-7.4);
-\draw[arr] (0,-8.8) -- node[above]{Review có bằng chứng} (4,-8.8);
-\draw[arr] (4,-9.7) -- node[above]{Nhãn quan sát mới nhất} (12,-9.7);
+\draw[arr] (0,-1.5) -- node[above,fill=white,inner sep=2pt]{Metrics và tên module} (4,-1.5);
+\node[align=left,fill=white,inner sep=3pt,font=\footnotesize] at (5.9,-2.9) {Session, vai trò,\\schema và giá trị};
+\draw[arr] (4,-5.0) -- node[above,fill=white,inner sep=2pt]{Đúng thứ tự 21 metrics} (8,-5.0);
+\draw[arr] (8,-6.3) -- node[above,fill=white,inner sep=2pt]{Score và nhãn} (4,-6.3);
+\draw[arr] (4,-7.8) -- node[above,fill=white,inner sep=2pt]{Đầu vào, version, kết quả} (12,-7.8);
+\draw[arr] (4,-9.3) -- node[above,fill=white,inner sep=2pt]{Kết quả và giải thích} (0,-9.3);
+\draw[arr] (0,-10.8) -- node[above,fill=white,inner sep=2pt]{Review có bằng chứng} (4,-10.8);
+\draw[arr] (4,-12.3) -- node[above,fill=white,inner sep=2pt]{Nhãn quan sát mới nhất} (12,-12.3);
 \end{tikzpicture}
 \caption{Trình tự dự đoán và phản hồi ở luồng User.}\label{fig:prediction-sequence}
 \end{figure}
 Ở bước đầu, API lấy tài khoản từ session thay vì nhận một owner do client
 tự chọn. Đầu vào thiếu, không hữu hạn hoặc âm bị từ chối trước inference.
-Nếu model không phục vụ được, API trả thông báo lỗi thay vì tạo một kết
-quả dự đoán giả. Khi thành công, UI hiển thị kết quả và cho phép phản hồi.
+Nếu inference thất bại, API trả lỗi và không lưu dự đoán. Khi thành công, UI hiển thị kết quả và cho phép phản hồi.
 
 \section{CSV là một giao dịch có bước xem trước}
 Preview đọc header, giới hạn dung lượng/số dòng và kiểm tra từng giá trị.
@@ -134,7 +119,7 @@ người dùng phải preview lại để tránh chạy trên version khác vớ
 vừa xác nhận. Kết quả batch có cùng version và có thể tải thành CSV.
 
 \clearpage
-\section{Các hợp đồng API chính}
+\section{Các API chính}
 \begin{table}[H]\centering\footnotesize
 \caption{API theo nhóm công việc; quyền được kiểm tra tại server.}\label{tab:api}
 \begin{tabularx}{\linewidth}{P{1.9cm}P{4.6cm}P{2.7cm}Y}
@@ -153,7 +138,6 @@ GET & \Code{/api/ready} & Kiểm tra vận hành & Trạng thái sẵn sàng acc
 \bottomrule
 \end{tabularx}
 \end{table}
-Việc ẩn menu giúp điều hướng rõ hơn; nó không thay thế kiểm soát quyền.
 Các trường hợp gọi API sai vai trò hoặc mở bản ghi của tài khoản khác
 được kiểm tra trong bộ tests. Tất cả vai trò có quyền đổi mật khẩu riêng,
 nhưng chỉ Admin có quyền sửa tài khoản khác trong phạm vi được cho phép.
@@ -168,5 +152,4 @@ Cookie được cấu hình HttpOnly và SameSite; khi phục vụ qua HTTPS có
 dùng Secure. Mật khẩu lưu dưới dạng hash PBKDF2, không đưa vào log.
 Restart thu hồi session trong bộ nhớ nhưng giữ dữ liệu đã ghi. Nếu cần
 khôi phục sự cố, phải sao lưu cả runtime và model registry, không chỉ
-file active. Tài liệu vận hành mô tả proxy/TLS; project chưa có phép đo
-tải đồng thời hoặc bằng chứng triển khai công khai.
+file active.
