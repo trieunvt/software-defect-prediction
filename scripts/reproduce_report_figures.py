@@ -1,4 +1,4 @@
-"""Draw monochrome report figures from JM1 and the recorded holdout."""
+"""Draw color report figures from JM1 and the recorded holdout."""
 import hashlib
 import json
 from pathlib import Path
@@ -22,6 +22,9 @@ from app.features import DATASET_COLUMNS
 
 OUTPUT = ROOT / "analysis/outputs/report"
 LAYOUT = []
+BLUE = "#315D7B"
+ORANGE = "#B56543"
+GREEN = "#46745E"
 
 
 def save(fig, name):
@@ -48,7 +51,7 @@ def histogram_grid(frame, columns, name, raw_values=False):
     for ax, (column, log) in zip(axes.flat, series):
         values = frame[column].dropna()
         ax.hist(np.log1p(values) if log else values, bins=32,
-                color="0.65", edgecolor="black", linewidth=.35)
+                color=GREEN if log else BLUE, edgecolor="black", linewidth=.35)
         ax.set_title(column if not log else "log1p(" + column + ")", fontsize=10)
         ax.set_ylabel("Modules", fontsize=9)
         ax.yaxis.set_major_locator(MaxNLocator(4, integer=True))
@@ -68,7 +71,7 @@ def heatmap(corr, name, selected=False):
     fig, ax = plt.subplots(figsize=(6.4, 5.4) if selected else (10, 9),
                            layout="constrained")
     sns.heatmap(corr, mask=np.triu(np.ones_like(corr, dtype=bool), 1),
-                vmin=-1, vmax=1, cmap="Greys", annot=selected, fmt=".2f",
+                vmin=-1, vmax=1, cmap="RdBu_r", center=0, annot=selected, fmt=".2f",
                 linewidths=.3, linecolor="white", square=True, ax=ax,
                 annot_kws={"size": 10}, cbar_kws={"shrink": .8, "label": "Spearman rho"})
     ax.tick_params(labelsize=11 if selected else 10)
@@ -108,7 +111,7 @@ def reproduce():
     stages = ["Raw", "Valid numeric", "Consistent labels", "Distinct vectors", "Train", "Holdout"]
     values = [len(raw), profile["valid_rows"], profile["valid_rows"]-profile["conflicting_rows"],
               len(clean), len(train), len(test)]
-    bars = ax.barh(stages[::-1], values[::-1], color="0.65", edgecolor="black", linewidth=.6)
+    bars = ax.barh(stages[::-1], values[::-1], color=[GREEN, BLUE, BLUE, BLUE, BLUE, BLUE], edgecolor="black", linewidth=.6)
     for rect, v in zip(bars, values[::-1]):
         ax.text(v+100, rect.get_y()+rect.get_height()/2, f"{v:,}", va="center")
     ax.set_xlim(0, 12300); ax.set_xlabel("Number of modules"); ax.grid(axis="x")
@@ -116,7 +119,7 @@ def reproduce():
 
     fig, ax = plt.subplots(figsize=(7.5, 3.7), layout="constrained")
     counts = [int((frame.defects==k).sum()) for k in [0, 1]]
-    bars = ax.bar(["Clean", "Defective"], counts, color=["0.25", "0.8"], edgecolor="black")
+    bars = ax.bar(["Clean", "Defective"], counts, color=[BLUE, ORANGE], edgecolor="black")
     bars[1].set_hatch("///")
     for rect, n in zip(bars, counts):
         ax.text(rect.get_x()+rect.get_width()/2, n+180,
@@ -128,17 +131,17 @@ def reproduce():
     for i, part in enumerate([frame, clean, train, test]):
         neg, pos = [int((part.defects==k).sum()) for k in [0, 1]]
         fraction = pos/(neg+pos)
-        ax.barh(i, 1-fraction, color="0.3", edgecolor="black")
-        ax.barh(i, fraction, left=1-fraction, color="0.85", edgecolor="black", hatch="///")
+        ax.barh(i, 1-fraction, color=BLUE, edgecolor="black")
+        ax.barh(i, fraction, left=1-fraction, color=ORANGE, edgecolor="black", hatch="///")
         ax.text((1-fraction)/2, i, f"Clean {neg:,}", ha="center", va="center", color="white")
-        ax.text(1-fraction/2, i, f"{pos:,}\n{fraction:.2%}", ha="center", va="center", fontsize=8)
+        ax.text(1-fraction/2, i, f"{pos:,}\n{fraction:.2%}", ha="center", va="center", fontsize=8, color="white")
     ax.set_yticks(range(4), ["Raw", "Cleaned", "Train", "Holdout"]); ax.invert_yaxis()
     ax.xaxis.set_major_formatter(PercentFormatter(1)); ax.set_xlim(0, 1)
     ax.set_xlabel("Class composition"); save(fig, "class_composition")
 
     fig, ax = plt.subplots(figsize=(8, 3.2), layout="constrained")
     missing = frame[DATASET_COLUMNS].isna().sum().loc[lambda s: s>0]
-    bars = ax.barh(missing.index, missing, color="0.65", edgecolor="black")
+    bars = ax.barh(missing.index, missing, color=ORANGE, edgecolor="black")
     ax.bar_label(bars, padding=4); ax.set_xlim(0, 6.2); ax.set_xticks(range(7))
     ax.set_xlabel("Missing values after numeric conversion"); ax.grid(axis="x")
     save(fig, "missing_values")
@@ -152,7 +155,7 @@ def reproduce():
     heatmap(corr, "spearman_selected", selected=True)
     values = corr.defects.drop("defects").sort_values()
     fig, ax = plt.subplots(figsize=(7, 6), layout="constrained")
-    bars = ax.barh(values.index, values, color="0.6", edgecolor="black", linewidth=.5)
+    bars = ax.barh(values.index, values, color=[BLUE if v < 0 else ORANGE for v in values], edgecolor="black", linewidth=.5)
     for rect, v in zip(bars, values):
         if v<0: rect.set_hatch("///")
     ax.axvline(0, color="black", linewidth=.8)
@@ -162,17 +165,17 @@ def reproduce():
     fig, axes = plt.subplots(1, 4, figsize=(9, 3.5), layout="constrained")
     for ax, col in zip(axes, ["loc", "v(g)", "n", "l"]):
         sns.boxplot(x=frame.defects, y=np.log1p(frame[col]), hue=frame.defects,
-                    palette=["0.35", "0.85"], legend=False, showfliers=False, ax=ax)
+                    palette=[BLUE, ORANGE], legend=False, showfliers=False, ax=ax)
         ax.set_title(col); ax.set_xlabel("Observed label"); ax.set_ylabel("log1p(value)")
     save(fig, "class_boxplots")
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 5.2), layout="constrained")
     fpr, tpr, _ = roc_curve(actual, score)
-    axes[0].plot(fpr, tpr, color="black", lw=1.8, label=f"Random Forest: AUC {measured['roc_auc']:.4f}")
+    axes[0].plot(fpr, tpr, color=BLUE, lw=1.8, label=f"Random Forest: AUC {measured['roc_auc']:.4f}")
     axes[0].plot([0,1], [0,1], color="0.5", ls="--", label="Constant score: AUC 0.5")
     axes[0].set(xlabel="False positive rate", ylabel="True positive rate", title="ROC")
     precision, recall, _ = precision_recall_curve(actual, score)
-    axes[1].step(recall, precision, where="post", color="black", lw=1.8,
+    axes[1].step(recall, precision, where="post", color=ORANGE, lw=1.8,
                  label=f"Random Forest: AP {measured['average_precision']:.4f}")
     axes[1].axhline(actual.mean(), color="0.5", ls="--", label=f"Prevalence {actual.mean():.4f}")
     axes[1].set(xlabel="Recall", ylabel="Precision", title="Precision-recall")
@@ -185,7 +188,7 @@ def reproduce():
     fig, axes = plt.subplots(1, 2, figsize=(9, 4.3), layout="constrained")
     for ax, norm, title in zip(axes, [None, "true"], ["Counts", "Fraction within actual class"]):
         ConfusionMatrixDisplay.from_predictions(actual, predicted, display_labels=["Clean","Defective"],
-            normalize=norm, cmap="Greys", colorbar=False, ax=ax, values_format="d" if norm is None else ".1%")
+            normalize=norm, cmap="Blues", colorbar=False, ax=ax, values_format="d" if norm is None else ".1%")
         ax.grid(False)
         for value in ax.texts:
             value.set_fontsize(12)
@@ -197,7 +200,7 @@ def reproduce():
     rf = [measured[k] for k in metrics]
     dummy = [float((actual==0).mean()),0,0,0,.5,float(actual.mean())]
     x = np.arange(6); width=.36
-    first = ax.bar(x-width/2, rf, width, color="0.3", edgecolor="black", label="Random Forest")
+    first = ax.bar(x-width/2, rf, width, color=BLUE, edgecolor="black", label="Random Forest")
     second = ax.bar(x+width/2, dummy, width, color="0.85", edgecolor="black", hatch="///",
                     label="Always Clean / constant score")
     for bars in [first, second]:
@@ -210,7 +213,7 @@ def reproduce():
     fig, ax = plt.subplots(figsize=(8, 4.5), layout="constrained")
     for label, style, name in [(0, "-", "Observed Clean"), (1, "--", "Observed Defective")]:
         ax.hist(score[actual==label], bins=np.linspace(0,1,26), density=True, histtype="step",
-                lw=1.7, color="black", linestyle=style, label=name)
+                lw=1.7, color=BLUE if label == 0 else ORANGE, linestyle=style, label=name)
     ax.axvline(.5, color="0.45", linestyle=":", lw=1.8, label="Threshold 0.5")
     ax.set(xlabel="Model score for Defective", ylabel="Density within observed class", xlim=(-.01,1.01))
     ax.legend(loc="upper center", bbox_to_anchor=(.5,-.20), ncol=3, fontsize=8.5, frameon=False)
@@ -219,9 +222,9 @@ def reproduce():
     (OUTPUT/"provenance.json").write_text(json.dumps({
         "dataset_sha256":profile["sha256"], "baseline_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
         "protocol":evaluation["protocol"], "seed":261, "holdout_rows":len(test),
-        "metrics":measured, "palette":"monochrome", "layout_checks":LAYOUT,
+        "metrics":measured, "palette":"blue-orange-green", "layout_checks":LAYOUT,
         "figures":sorted(p.stem for p in OUTPUT.glob("*.pdf"))}, indent=2)+"\n")
-    print("Saved", len(LAYOUT), "monochrome vector figures; every legend is outside the data axes.")
+    print("Saved", len(LAYOUT), "color vector figures; every legend is outside the data axes.")
 
 
 if __name__ == "__main__":

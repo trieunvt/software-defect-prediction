@@ -25,7 +25,7 @@ Dataset có sẵn ở `data/downloads/jm1.csv`. SHA-256:
 
 Kiểm tra bằng `sha256sum` trên Ubuntu hoặc `shasum -a 256` trên macOS. Không sửa file CSV gốc. Môi trường phân tích dùng scikit-learn **1.7.2**; các phiên bản được cố định trong requirements.
 
-Để xuất PDF, cài Pandoc và TeX Live/MacTeX có pdfLaTeX, latexmk, VnTeX, TikZ và pdfpages. PyMuPDF được cài cùng requirements để dàn lại thông tin sinh viên và xuất PDF đen trắng.
+Để xuất PDF, cài Pandoc và TeX Live/MacTeX có pdfLaTeX, latexmk, VnTeX, TikZ và pdfpages. PyMuPDF được cài cùng requirements để dàn lại thông tin sinh viên trên trang bìa.
 
 ## 2. Chạy EDA, huấn luyện và vẽ biểu đồ
 

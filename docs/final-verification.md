@@ -15,7 +15,7 @@ Các yêu cầu được đối chiếu tại các chương sau:
 | Drive/YouTube | Header sau bìa |
 | Email/Zalo | Bìa và manual, cỡ chữ 12 |
 
-Script audit kiểm tra liên kết, liên hệ, số liệu, notebook và màu PDF. Màu được kiểm tra trên từng trang render và số kênh màu của ảnh nhúng. Chú giải biểu đồ nằm ngoài vùng dữ liệu; confusion matrix tắt grid để đường kẻ không đè số. Các trang có sơ đồ được xem lại sau build.
+Script audit kiểm tra liên kết, liên hệ, số liệu, notebook và màu PDF. Chữ trong báo cáo và manual được kiểm tra màu đen; logo, ảnh UI và biểu đồ giữ màu gốc. Chú giải biểu đồ nằm ngoài vùng dữ liệu; confusion matrix tắt grid để đường kẻ không đè số. Các trang có sơ đồ được xem lại sau build.
 
 Manual giữ các lệnh tái lập và kết quả cần đối chiếu. Builder chỉ xuất hai PDF và manual Markdown; không đóng gói materials khác vào folder nộp.
 
