@@ -36,7 +36,7 @@ tin cậy và cơ chế backup/restore cho toàn bộ workspace.
 \section{Phân quyền và mô hình dữ liệu}
 \begin{table}[H]\centering\small
 \caption{Tám yêu cầu chức năng và vị trí thực hiện.}\label{tab:requirements}
-\begin{tabularx}{\linewidth}{p{1.2cm}p{2.7cm}Y}
+\begin{tabularx}{\linewidth}{P{1.2cm}P{2.7cm}Y}
 \toprule Mã & Vai trò & Màn hình/chức năng\\\midrule
 FR-01 & Admin & Accounts: tạo, sửa, phân quyền, khóa/mở khóa.\\
 FR-02 & Admin & System log: xem, lọc và phân trang sự kiện.\\
@@ -66,3 +66,107 @@ sau xác nhận khi mọi dòng hợp lệ. Nếu active version đã đổi th�
 Correct đặt nhãn quan sát bằng nhãn đã dự đoán; Incorrect đặt nhãn ngược lại.
 Cách ghi này đòi hỏi người dùng có bằng chứng thực tế. User chỉ được phản hồi
 bản ghi của mình; sửa feedback cập nhật review hiện có thay vì nhân đôi dữ liệu.
+
+\clearpage
+\section{Quan hệ dữ liệu và khả năng truy vết}
+Lưu trữ vật lý dùng JSON/JSONL và CSV; sơ đồ dưới đây diễn đạt quan hệ logic,
+không mô tả một cơ sở dữ liệu SQL. Khóa owner của dự đoán là ID tài khoản,
+còn review dùng ID dự đoán để tìm đúng quan sát cần cập nhật.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+box/.style={draw=Frame,fill=Pale,align=left,text width=5.2cm,font=\small,minimum height=1.65cm},
+arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=.85cm and 1.1cm]
+\node[box] (user) {\textbf{Account}\\id, name, email, role\\password hash, locked};
+\node[box,right=of user] (prediction) {\textbf{Prediction}\\prediction id, user id, metrics\\score, label, threshold, version};
+\node[box,below=of user] (model) {\textbf{Model bundle / registry}\\version, artifact hash, schema\\estimator, evaluation, reference};
+\node[box,right=of model] (review) {\textbf{Latest review}\\prediction id, actual defects\\correctness, note, timestamp};
+\node[box,below=of model] (event) {\textbf{Activity event}\\timestamp, actor, kind\\request status, action details};
+\draw[arr] (user) -- node[above,font=\footnotesize]{1 : nhiều} (prediction);
+\draw[arr] (prediction) -- node[right,font=\footnotesize]{0 hoặc 1 review mới nhất} (review);
+\draw[arr] (model.east) -- ++(.3,0) |- (prediction.south west);
+\draw[arr] (user.west) -- ++(-.35,0) |- (event.west);
+\end{tikzpicture}
+\caption{Các quan hệ logic phục vụ phân quyền và truy vết.}\label{fig:data-model}
+\end{figure}
+Mỗi kết quả giữ lại đầu vào đã dùng, threshold và version. Do đó thay model
+không đổi nhãn dự đoán cũ. Feedback cũng không ghi đè kết quả model; nó bổ
+sung nhãn quan sát để đánh giá hoặc xuất cho thí nghiệm tiếp theo.
+Export full history giữ cả những dòng chưa được review, với nhãn thực tế
+để trống. Export feedback chỉ chọn các quan sát đã có nhãn.
+
+\section{Ghi dữ liệu và giới hạn đồng thời}
+Thao tác read/modify/write dùng lock chung trong tiến trình. File JSON và
+artifact được ghi vào file tạm rồi thay bằng thao tác atomic; log JSONL
+được append. Khi đọc log, một dòng cuối bị ghi dở không làm mất khả năng
+đọc các dòng hợp lệ trước đó. Các cơ chế này phù hợp một instance; chúng
+không thay thế cơ sở dữ liệu và lock phân tán khi mở rộng nhiều server.
+
+\clearpage
+\section{Luồng request cho một dự đoán}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=.62cm,font=\small,arr/.style={-{Latex[length=2mm]},draw=Brand}]
+\foreach \x/\name in {0/Browser,4/API,8/Model,12/Storage}{
+  \node[draw=Frame,fill=Pale,minimum width=2.4cm,minimum height=.7cm] at (\x,0) {\name};
+  \draw[Frame,dashed] (\x,-.7) -- (\x,-10);
+}
+\draw[arr] (0,-1.5) -- node[above]{Metrics và tên module} (4,-1.5);
+\node[align=left,font=\footnotesize] at (5.35,-2.65) {Session, vai trò,\\schema và giá trị};
+\draw[arr] (4,-3.7) -- node[above]{Đúng thứ tự 21 metrics} (8,-3.7);
+\draw[arr] (8,-4.8) -- node[above]{Score và nhãn} (4,-4.8);
+\draw[arr] (4,-6) -- node[above]{Đầu vào, version, kết quả} (12,-6);
+\draw[arr] (4,-7.4) -- node[above]{Kết quả và giải thích} (0,-7.4);
+\draw[arr] (0,-8.8) -- node[above]{Review có bằng chứng} (4,-8.8);
+\draw[arr] (4,-9.7) -- node[above]{Nhãn quan sát mới nhất} (12,-9.7);
+\end{tikzpicture}
+\caption{Trình tự dự đoán và phản hồi ở luồng User.}\label{fig:prediction-sequence}
+\end{figure}
+Ở bước đầu, API lấy tài khoản từ session thay vì nhận một owner do client
+tự chọn. Đầu vào thiếu, không hữu hạn hoặc âm bị từ chối trước inference.
+Nếu model không phục vụ được, API trả thông báo lỗi thay vì tạo một kết
+quả dự đoán giả. Khi thành công, UI hiển thị kết quả và cho phép phản hồi.
+
+\section{CSV là một giao dịch có bước xem trước}
+Preview đọc header, giới hạn dung lượng/số dòng và kiểm tra từng giá trị.
+Người dùng được xem lỗi trước khi xác nhận commit; preview không ghi vào
+lịch sử. Batch gắn với version đã xem. Nếu active model đổi giữa hai bước,
+người dùng phải preview lại để tránh chạy trên version khác với version
+vừa xác nhận. Kết quả batch có cùng version và có thể tải thành CSV.
+
+\clearpage
+\section{Các hợp đồng API chính}
+\begin{table}[H]\centering\footnotesize
+\caption{API theo nhóm công việc; quyền được kiểm tra tại server.}\label{tab:api}
+\begin{tabularx}{\linewidth}{P{1.9cm}P{4.6cm}P{2.7cm}Y}
+\toprule Method & Route & Vai trò & Kết quả\\\midrule
+POST & \Code{/api/auth/login} & Chưa đăng nhập & Session sau xác thực.\\
+POST & \Code{/api/predict} & User & Bản ghi dự đoán có owner/version.\\
+GET & \Code{/api/history} & User & Chỉ lịch sử cá nhân, có lọc và phân trang.\\
+POST & \Code{/api/feedback} & User & Nhãn quan sát cho bản ghi của mình.\\
+GET & \Code{/api/performance} & Data Scientist & Metrics, timeline và phân bố theo bộ lọc.\\
+GET & \nolinkurl{/api/export/feedbacks.csv} & Data Scientist & Dataset đã review để phát triển offline.\\
+POST & \Code{/api/model/upload} & Data Scientist & Candidate và kết quả kiểm định.\\
+POST & Candidate activate / model rollback & Data Scientist & Đổi active sau xác nhận và kiểm tra version.\\
+GET/POST & \Code{/api/users} & Admin & Đọc/tạo tài khoản theo quyền.\\
+GET & \Code{/api/logs} & Admin & Nhật ký có bộ lọc.\\
+GET & \Code{/api/ready} & Kiểm tra vận hành & Trạng thái sẵn sàng account/model.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Việc ẩn menu giúp điều hướng rõ hơn; nó không thay thế kiểm soát quyền.
+Các trường hợp gọi API sai vai trò hoặc mở bản ghi của tài khoản khác
+được kiểm tra trong bộ tests. Tất cả vai trò có quyền đổi mật khẩu riêng,
+nhưng chỉ Admin có quyền sửa tài khoản khác trong phạm vi được cho phép.
+
+\section{Triển khai và vận hành}
+Native sử dụng launcher để tạo môi trường Python, chuẩn bị workspace và
+chạy Uvicorn. Docker đóng gói cùng backend/static; volume giữ accounts,
+history và models qua restart. Health endpoint cho biết tiến trình đang
+phản hồi; readiness còn kiểm tra dữ liệu cần cho phục vụ.
+
+Cookie được cấu hình HttpOnly và SameSite; khi phục vụ qua HTTPS có thể
+dùng Secure. Mật khẩu lưu dưới dạng hash PBKDF2, không đưa vào log.
+Restart thu hồi session trong bộ nhớ nhưng giữ dữ liệu đã ghi. Nếu cần
+khôi phục sự cố, phải sao lưu cả runtime và model registry, không chỉ
+file active. Tài liệu vận hành mô tả proxy/TLS; project chưa có phép đo
+tải đồng thời hoặc bằng chứng triển khai công khai.

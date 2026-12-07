@@ -1,0 +1,85 @@
+\chapter{Từ điển dữ liệu và thống kê đầy đủ}
+\section{Nhóm metrics}
+\begin{table}[H]\centering\small
+\caption{21 cột đầu vào theo thứ tự JM1; API dùng v\_g, ev\_g, iv\_g thay dấu ngoặc.}
+\begin{tabularx}{\linewidth}{P{3.5cm}Y}
+\toprule Cột & Ý nghĩa trong schema project\\\midrule
+\Code{loc} & Số dòng mã nguồn.\\
+\Code{v(g)} & Cyclomatic complexity.\\
+\Code{ev(g)} & Essential complexity.\\
+\Code{iv(g)} & Design complexity.\\
+\Code{n, v} & Độ dài và volume Halstead.\\
+\Code{l, d} & Metrics level và difficulty Halstead.\\
+\Code{i, e} & Metrics intelligence và effort.\\
+\Code{b, t} & Ước lượng bugs và thời gian theo Halstead.\\
+\Code{lOCode} & Logical lines of code.\\
+\Code{lOComment} & Số dòng comment.\\
+\Code{lOBlank} & Số dòng trống.\\
+\Code{locCodeAndComment} & Dòng đồng thời có code và comment.\\
+\Code{uniq\_Op, uniq\_Opnd} & Số toán tử/toán hạng khác nhau.\\
+\Code{total\_Op, total\_Opnd} & Tổng số toán tử/toán hạng.\\
+\Code{branchCount} & Số nhánh.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Tên cột giữ nguyên chữ hoa/thường. Nhãn defects có giá trị False/True,
+tương ứng 0/1 sau chuyển đổi. source\_file chỉ phục vụ truy vết trong UI,
+không tham gia vector feature.
+
+\clearpage
+\section{Thống kê trên các giá trị quan sát được}
+Count là số giá trị có sẵn sau chuyển số: năm cột có missing có count
+10.880, các cột còn lại có 10.885. Bảng mô tả dữ liệu gốc, không thay
+cho thống kê của tập train.
+\begin{table}[H]\centering\scriptsize
+\caption{Thống kê đủ 21 metrics, sinh trực tiếp từ CSV EDA.}
+\begin{tabularx}{\linewidth}{Yrrrrrr}
+\toprule Metric & Count & Mean & Median & Std & Max & Skew\\\midrule
+\FullStatsRows
+\bottomrule
+\end{tabularx}
+\end{table}
+Các giá trị lớn giải thích vì sao mean khác median ở nhiều cột.
+Hình ở các trang sau dùng log1p để nhìn rõ vùng quan sát dày; đây không
+phải preprocessing của model.
+
+\clearpage
+\section{Phân bố đủ 21 metrics}
+\Figure{.49\textheight}{distributions_1.pdf}{Bảy metrics đầu theo thứ tự cột; trục ngang log1p.}
+Nhóm đầu gồm quy mô, các độ phức tạp McCabe và một phần Halstead.
+Mỗi metric có thang riêng, không so sánh chiều cao histogram giữa hai
+metric như một phép so sánh cùng đơn vị.
+
+\Figure{.49\textheight}{distributions_2.pdf}{Bảy metrics tiếp theo; histogram giữ các giá trị số có sẵn.}
+\Figure{.49\textheight}{distributions_3.pdf}{Bảy metrics cuối: code counts, toán tử/toán hạng và nhánh.}
+Các cột có nhiều giá trị 0 vẫn được giữ. Không có bước cắt outlier hoặc
+gán giá trị 0 cho missing trong các hình.
+
+\chapter{Đối chiếu yêu cầu và khả năng tái lập}
+\begin{table}[H]\centering\small
+\caption{Các yêu cầu nộp và vị trí trong báo cáo cuối.}
+\begin{tabularx}{\linewidth}{P{5.7cm}Y}
+\toprule Yêu cầu & Nội dung đáp ứng\\\midrule
+Stakeholders và lợi ích & Chương 1: công việc, lợi ích và phạm vi.\\
+Lý thuyết thuật toán & Chương 2: cây, Random Forest, giải thích và PSI.\\
+Thiết kế hệ thống & Chương 3: kiến trúc, dữ liệu, request, API và vận hành.\\
+Dataset và preprocessing & Chương 4, 5, phụ lục A: EDA, làm sạch và split.\\
+Train/deployment pipeline & Chương 5: train offline, bundle, kiểm định và phục hồi.\\
+Evaluation có metrics & Chương 6: bảng, ROC/PR, confusion matrix và score.\\
+Drive: Dataset, Code, Manuals & Template/URL trong header sau bìa; thành viên chuẩn bị Drive.\\
+YouTube demo & Template/URL thứ hai trong header; thành viên quay/upload.\\
+Email, Zalo sinh viên & Cột liên hệ thêm trên bìa; lặp trong manual.\\
+Tổng hợp báo cáo tiến độ & Chương 1, 7, 8: wireframe, UI và bốn thay đổi sau review.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\section{Tái lập số liệu và hình}
+Manual chỉ rõ môi trường và thứ tự chạy EDA, train, dựng biểu đồ, chụp UI,
+kiểm thử và biên dịch. Biểu đồ khoa học dùng dữ liệu gốc hoặc baseline;
+ảnh UI dùng instance demo riêng. Ảnh lịch sử là tư liệu đã giữ trong
+source, không mô phỏng trạng thái cũ bằng dữ liệu hiện tại.
+
+Source gồm notebook đã chạy và script xuất kết quả. Outputs phân tích
+được ignore để tái tạo; ảnh UI của report được version để có thể build
+mà không thay workspace thật. Các URL để template cho đến khi thành viên
+chuẩn bị xong nội dung và quyền truy cập.

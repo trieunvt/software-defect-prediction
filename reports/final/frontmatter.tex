@@ -1,0 +1,37 @@
+\chapter*{Tóm tắt}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+ModuleScope là hệ thống web hỗ trợ đánh giá khả năng một module phần mềm có
+lỗi từ 21 metrics JM1. Người dùng nhập metrics hoặc CSV, xem kết quả và gửi
+phản hồi có đối chiếu thực tế. Data Scientist theo dõi phản hồi, xuất dữ liệu
+và quản lý model; Admin quản lý tài khoản và nhật ký.
+
+Báo cáo tổng hợp thiết kế mockups ban đầu, bản cập nhật theo nhận xét,
+phân tích dữ liệu và kết quả triển khai. Bốn nội dung được cải thiện là giải
+thích kết quả, kiểm soát thay model, theo dõi theo thời gian/phân bố và nhập
+CSV nhiều module. Ảnh UI được chụp lại trên một instance demo riêng; sơ đồ
+được vẽ từ các luồng đã triển khai.
+
+EDA mô tả \RawRows{} dòng dữ liệu gốc, gồm 5 dòng có giá trị thiếu và nhiều
+vector lặp hoặc mang nhãn mâu thuẫn. Quy trình làm sạch cho \CleanRows{}
+vector nhất quán. Random Forest được fit trên \TrainRows{} mẫu và đánh giá
+trên \TestRows{} mẫu holdout, theo protocol phân tầng 80/20, seed 261.
+Ở ngưỡng 0,5, accuracy đạt \Accuracy{}, precision \Precision{},
+recall \Recall{}, F1 \FOne{}, ROC-AUC \ROCAUC{} và AP \AP{}.
+
+Accuracy thấp hơn cách luôn đoán Clean (\MajorityAccuracy{}).
+Model phát hiện \TP{} module lỗi nhưng bỏ sót \FN{} module lỗi. Vì vậy kết
+quả được trình bày như một baseline hỗ trợ sàng lọc, cần kết hợp kiểm thử và
+review. Báo cáo phân biệt rõ chất lượng holdout, dữ liệu demo trên UI và
+các kiểm tra chức năng.
+
+\section*{Cách đọc báo cáo}
+Chương 1 giới thiệu bài toán và quá trình thực hiện; chương 2 trình bày thuật
+toán; chương 3 mô tả thiết kế. Chương 4 phân tích JM1, chương 5 mô tả
+train/deploy và chương 6 đánh giá bằng bảng cùng biểu đồ.
+Chương 7 tổng hợp các màn hình, chương 8 đối chiếu bốn điểm yếu trong review,
+chương 9 trình bày kiểm chứng và chương 10 kết luận. Phụ lục chứa thống kê
+đầy đủ và bảng đối chiếu yêu cầu nộp.
+
+Liên kết dữ liệu, mã nguồn, hướng dẫn tái lập và video demo nằm trong
+header các trang sau bìa. Nội dung tổng kết được cập nhật trong tháng 12 năm 2026.
+\clearpage

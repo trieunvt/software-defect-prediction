@@ -1,4 +1,18 @@
 \chapter{Bài toán và stakeholders}
+\section{Bối cảnh và câu hỏi nghiên cứu}
+Trong một đợt kiểm thử, số module cần xem xét thường lớn hơn nguồn lực của
+nhóm QA. Các thông số về quy mô và độ phức tạp tạo một nguồn tín hiệu để sắp
+xếp thứ tự kiểm tra. Project học quan hệ giữa 21 metrics và nhãn lỗi đã
+quan sát trong JM1, rồi đưa model vào một ứng dụng có thể sử dụng và kiểm
+chứng qua trình duyệt.
+
+Project giải quyết đồng thời hai câu hỏi. Thứ nhất, một baseline được huấn
+luyện theo protocol có thể tái lập nhận ra module lỗi ở mức nào? Thứ hai,
+người dùng và Data Scientist cần những thông tin, thao tác và bằng chứng gì
+để sử dụng kết quả mà vẫn truy vết được dữ liệu và phiên bản?
+Phần thuật toán và phần giao diện được đánh giá riêng nhưng liên kết bằng
+cùng đầu vào, nhãn, threshold và version.
+
 \section{Mục tiêu}
 Bài toán đặt ra là ước lượng một module có lỗi hay không từ các thông số cấu
 trúc mã nguồn. Trong phạm vi JM1, mỗi dòng biểu diễn một module với 21 metrics
@@ -12,7 +26,7 @@ khai. Một dự đoán Clean không chứng nhận module hoàn toàn không c�
 \section{Các bên liên quan và lợi ích}
 \begin{table}[H]\centering\small
 \caption{Stakeholders, công việc và lợi ích dự kiến.}\label{tab:stakeholders}
-\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{2.8cm}YY}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}P{2.8cm}YY}
 \toprule Đối tượng & Công việc & Lợi ích\\\midrule
 User: lập trình viên, kỹ sư kiểm thử & Nhập metrics/CSV, xem kết quả và xác nhận bằng quan sát thực tế. & Có danh sách module cần xem xét trước; tra cứu được đầu vào và model của từng lần đánh giá.\\
 Data Scientist & Phân tích dữ liệu, train offline, theo dõi và thay model. & Theo dõi feedback theo version, xuất dữ liệu và phục hồi model khi cần.\\
@@ -30,3 +44,38 @@ dự đoán thật từ scikit-learn và lưu dữ liệu cục bộ. Chức nă
 tác lặp; giải thích metrics hỗ trợ đọc kết quả; quản lý version cho phép kiểm
 định, kích hoạt riêng và rollback. Các chức năng này tạo một chu trình từ dự
 đoán, phản hồi đến cập nhật model có thể trình diễn và kiểm tra lại.
+
+\clearpage
+\section{Từ các báo cáo tiến độ đến bản tổng kết}
+Đặc tả đã duyệt xác định ba vai trò và tám nhóm chức năng. Báo cáo mockups
+ban đầu tập trung vào điều hướng, wireframe desktop và vị trí thao tác cho
+từng yêu cầu. Bản cập nhật sau review giữ các luồng đó, bổ sung bốn cải tiến
+có thể kiểm tra trực tiếp. Báo cáo cuối kết nối các phần đã thực hiện với
+dữ liệu, thuật toán, kết quả thực nghiệm và hướng dẫn tái lập.
+
+\begin{table}[H]\centering\small
+\caption{Nội dung được kế thừa từ các mốc thực hiện.}\label{tab:milestones}
+\begin{tabularx}{\linewidth}{P{3.1cm}YY}
+\toprule Mốc & Nội dung đã có & Nội dung trong báo cáo cuối\\\midrule
+Đặc tả được duyệt & Stakeholders, chức năng và kiến trúc tổng thể. & Bài toán, phân quyền, yêu cầu và thiết kế hệ thống.\\
+Mockups/UI ban đầu & Sitemap, wireframe; các màn hình của ba vai trò. & Thiết kế điều hướng, bố cục và các màn hình cốt lõi.\\
+Cập nhật theo review & Giải thích, kiểm định/rollback, monitoring và CSV. & Cơ sở kỹ thuật, ảnh thao tác mới và đối chiếu từng điểm yếu.\\
+Thực nghiệm và tổng kết & EDA, baseline, công cụ tái lập và kiểm thử. & Chất lượng dữ liệu, train/deploy, metrics, biểu đồ và giới hạn.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Hai báo cáo tiến độ được dùng làm tư liệu tổng hợp: bản mockups ban đầu và
+bản cập nhật bốn điểm yếu. Những câu mô tả trạng thái cũ, như upload rồi
+kích hoạt ngay, được đặt trong bối cảnh lịch sử; phần mô tả sản phẩm hiện tại
+luôn theo quy trình kiểm định và xác nhận kích hoạt.
+
+\section{Mục tiêu kiểm chứng}
+Sản phẩm cần bảo đảm người dùng hoàn thành được một vòng thao tác:
+nhập dữ liệu hợp lệ, nhận kết quả có phiên bản, lưu phản hồi và mở lại lịch
+sử. Data Scientist phải xuất được dữ liệu, đọc monitoring và thay model có
+kiểm soát. Admin phải quản lý quyền và truy vết hoạt động.
+
+Về thực nghiệm, số liệu phải có dataset hash, cách làm sạch, split, seed,
+tham số và tập đánh giá xác định. Bảng đánh giá được dựng lại từ model đã
+lưu; số trên ảnh demo không thay cho holdout. Mỗi hình được phân biệt theo
+mục đích: minh họa thiết kế, dữ liệu gốc, kết quả holdout hoặc thao tác demo.

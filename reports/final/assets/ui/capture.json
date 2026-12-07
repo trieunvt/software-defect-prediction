@@ -1,0 +1,40 @@
+{
+  "captured_at": "2026-12-07T04:02:58.908816+00:00",
+  "workspace": "Disposable demo instance; no production records used",
+  "viewport": [
+    1440,
+    1050
+  ],
+  "device_scale_factor": 1.5,
+  "screenshots": [
+    "accounts.png",
+    "candidates.png",
+    "dataset-feedback.png",
+    "drift-chart.png",
+    "drift-table.png",
+    "feedback-form.png",
+    "global-importance.png",
+    "history-detail.png",
+    "history.png",
+    "local-effect-chart.png",
+    "local-effect-table.png",
+    "mccabe-fields.png",
+    "metrics-form.png",
+    "model.png",
+    "my-account.png",
+    "overview.png",
+    "performance.png",
+    "prediction-result.png",
+    "result-metadata.png",
+    "sign-in.png",
+    "system-log.png",
+    "trend.png",
+    "workflows/01-prediction-explanation.png",
+    "workflows/02-csv-validation.png",
+    "workflows/03-batch-completed.png",
+    "workflows/04-performance-and-drift.png",
+    "workflows/05-model-validation-and-importance.png",
+    "workflows/06-rollback.png"
+  ],
+  "checks": "CSV preview/commit, feedback, model validation/activation/rollback and role navigation passed"
+}

@@ -1,7 +1,6 @@
-"""Build the final report, manuals and reproducible submission materials."""
+"""Build only the final report and reproduction manual."""
 import argparse
 import csv
-import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -57,6 +56,9 @@ def generate(config, eda, metadata):
             r"\multicolumn{2}{l}{\small Điện thoại / Zalo: " + escape(member["phone"]) + r"}\\[5pt]",
         ])
     information.append(r"\newcommand{\StudentRows}{" + "\n".join(rows) + "}")
+    for member, suffix in zip(config["members"], ["One", "Two"]):
+        information.append(r"\newcommand{\CoverEmail" + suffix + "}{" + escape(member["email"]) + "}")
+        information.append(r"\newcommand{\CoverZalo" + suffix + "}{" + escape(member["zalo"]) + "}")
     (generated / "information.tex").write_text("\n".join(information) + "\n")
 
     ev = metadata["evaluation"]
@@ -98,6 +100,11 @@ def generate(config, eda, metadata):
         lines.append(r"\Code{" + escape(name) + "} & " +
                      " & ".join(decimal(row[key]) for key in ["mean", "50%", "max", "skew"]) + r"\\")
     values["DescriptiveRows"] = "\n".join(lines)
+    values["FullStatsRows"] = "\n".join(
+        r"\Code{" + escape(name) + "} & " +
+        integer(float(row["count"])) + " & " +
+        " & ".join(decimal(row[key]) for key in ["mean", "50%", "std", "max", "skew"]) + r"\\"
+        for name, row in stats.items())
     (generated / "results.tex").write_text(
         "\n".join(r"\newcommand{\%s}{%s}" % (k, v) for k, v in values.items()) + "\n")
     return generated
@@ -123,8 +130,7 @@ def build(output, config_path):
     output.mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPORT / "main.pdf", output / "Final_Report.pdf")
 
-    manuals = output / "Manuals"
-    manuals.mkdir(exist_ok=True)
+    manuals = output
     content = (ROOT / "docs/final-manuals.md").read_text()
     members = []
     for member in config["members"]:
@@ -142,12 +148,14 @@ def build(output, config_path):
                                   ("[LINK_DRIVE]" if field == "drive_url" else "[LINK_YOUTUBE]"))
     content = content.replace("{{DATASET_SHA256}}", eda["dataset_sha256"])
     content = content.replace("{{CODE_REF}}", config["code_ref"])
-    manual_md = manuals / "manuals.md"
+    manual_md = manuals / "Reproduction_Manual.md"
     manual_md.write_text(content)
     body = generated / "manual-body.tex"
     subprocess.run(["pandoc", "--from=markdown", "--to=latex", "--no-highlight",
                     "--shift-heading-level-by=-1", "-o", str(body)],
                    input=content.split("\n", 1)[1], text=True, check=True)
+    body.write_text(body.read_text().replace(r"\section{11. Xử lý lỗi thường gặp}",
+                                             r"\clearpage\section{11. Xử lý lỗi thường gặp}"))
     manual_tex = r"""\documentclass[11pt,a4paper]{article}
 \usepackage[T5]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -163,71 +171,37 @@ def build(output, config_path):
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{.35em}
 \setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
 \pagestyle{fancy}
 \fancyhf{}\fancyhead[L]{ModuleScope}\fancyhead[R]{Manuals tái lập}\fancyfoot[C]{\thepage}
 \begin{document}
-\begin{center}{\LARGE\bfseries Manuals tái lập kết quả}\\[6pt]Tháng 12 năm 2026\end{center}
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Large ModuleScope\par}
+\vspace{1.2cm}
+{\Huge\bfseries Hướng dẫn tái lập\par}
+\vspace{.6cm}
+{\large Dữ liệu, mô hình, giao diện và báo cáo\par}
+\vspace{1.3cm}
+\begin{minipage}{.78\linewidth}
+Tài liệu đi kèm báo cáo tổng kết dự án Software Defect Prediction.
+Các lệnh và kết quả mong đợi được trình bày theo thứ tự thực hiện.
+Dùng môi trường demo riêng khi cần chụp giao diện hoặc kiểm tra model.
+\end{minipage}
+\vfill
+Tháng 12 năm 2026
+\end{titlepage}
+\tableofcontents\clearpage
 \input{manual-body.tex}
 \end{document}
 """
     (generated / "manual.tex").write_text(manual_tex)
     latex(generated / "manual.tex")
-    shutil.copy2(generated / "manual.pdf", manuals / "manuals.pdf")
+    shutil.copy2(generated / "manual.pdf", manuals / "Reproduction_Manual.pdf")
 
-    dataset = output / "Dataset"
-    dataset.mkdir(exist_ok=True)
-    for name in ["jm1.csv", "about JM1 Dataset.txt"]:
-        shutil.copy2(ROOT / "data/downloads" / name, dataset / name)
-    sums = []
-    for path in sorted(dataset.iterdir()):
-        if path.name == "SHA256SUMS" or not path.is_file():
-            continue
-        sums.append(hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name)
-    (dataset / "SHA256SUMS").write_text("\n".join(sums) + "\n")
-    for dirname, source, names in [
-        ("Results", ROOT / "notebooks/experiment-results",
-         ["evaluation.json", "confusion_matrix.csv", "environment.json"]),
-        ("EDA", ROOT / "analysis/outputs",
-         ["summary.json", "descriptive_statistics.csv", "statistics_by_class.csv",
-          "spearman_correlations.csv", "high_correlation_pairs.csv", "missing_values.csv", "environment.json"]),
-    ]:
-        target = output / dirname
-        target.mkdir(exist_ok=True)
-        for name in names:
-            shutil.copy2(source / name, target / name)
-    shutil.copytree(ROOT / "analysis/outputs/figures", output / "EDA/figures", dirs_exist_ok=True)
-    models = output / "Models"
-    models.mkdir(exist_ok=True)
-    shutil.copy2(ROOT / "notebooks/experiment-results/jm1-candidate.pkl", models / "baseline.pkl")
-    code = output / "Code"
-    code.mkdir(exist_ok=True)
-    (code / "README.md").write_text(
-        "# Code archive\n\nCreate the ZIP from the release tag using the command in Manuals/manuals.md. "
-        "The source archive should contain a software-defect-prediction/ directory. "
-        "Do not zip the raw working directory: it also contains local accounts, models, videos and archives.\n")
-    (output / "README.md").write_text(
-        "# Bộ nộp cuối ModuleScope\n\n"
-        "- Final_Report.pdf: báo cáo đầy đủ kèm EDA.\n"
-        "- Dataset/: CSV gốc, ghi chú và checksum.\n"
-        "- Code/: đặt ZIP source từ tag " + config["code_ref"] + " vào đây.\n"
-        "- Manuals/: PDF và Markdown hướng dẫn tái lập.\n"
-        "- EDA/: bảng số liệu và hình đã tái tạo.\n"
-        "- Results/: metrics, confusion matrix và môi trường thực nghiệm.\n"
-        "- Models/baseline.pkl: model baseline đã train, dùng với scikit-learn 1.7.2.\n\n"
-        "Hai link nằm trong reports/final/submission-config.json của source repo. "
-        "Điền drive_url và youtube_url rồi chạy lại scripts/build_final_materials.py. "
-        "Thông tin thành viên đã được điền; điện thoại và Zalo dùng cùng số đã cung cấp.\n")
-    audit_dir = output / "Audits"
-    audit_dir.mkdir(exist_ok=True)
-    shutil.copy2(ROOT / "docs/final-verification.md", audit_dir / "README.md")
-    files = {}
-    for path in output.rglob("*"):
-        if path.is_file() and path.name != "checksums.json" and "Audits" not in path.parts:
-            files[str(path.relative_to(output))] = {
-                "bytes": path.stat().st_size, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-    (output / "checksums.json").write_text(json.dumps(files, indent=2, ensure_ascii=False) + "\n")
-    print("Built:", output / "Final_Report.pdf", "and", manuals / "manuals.pdf")
-    print("Packaged dataset, EDA, baseline results and model. Code ZIP is supplied by the user.")
+    print("Built:", output / "Final_Report.pdf", "and", manuals / "Reproduction_Manual.pdf")
+    print("Only report and manual files were written; submission materials are prepared separately.")
 
 
 if __name__ == "__main__":

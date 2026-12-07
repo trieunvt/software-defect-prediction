@@ -1,0 +1,25 @@
+\section{Kiểm tra trước khi phân tích}
+\Figure{.27\textheight}{missing_values.pdf}{Giá trị thiếu sau chuyển số: cùng 5 dòng ảnh hưởng đến 5 cột.}
+Dấu \Code{?} làm năm cột được đọc thành kiểu object. Chuyển bằng
+\Code{to\_numeric(errors="coerce")} giữ các giá trị số hợp lệ và biểu diễn
+phần không đọc được bằng missing. EDA thống kê thiếu trước khi lọc để
+người đọc thấy vấn đề ở file gốc; pipeline train loại năm dòng này.
+
+Một bản sao toàn dòng được xác định trên cả metrics lẫn nhãn, còn một
+vector lặp chỉ so 21 metrics. Với nhóm có cả nhãn 0 và 1, cùng đầu vào
+không đủ phân biệt các quan sát. Project loại toàn bộ các dòng thuộc nhóm
+này trong baseline thay vì gán nhãn bằng biểu quyết đa số.
+
+\begin{table}[H]\centering\small
+\caption{Quyết định sau kiểm tra chất lượng dữ liệu.}
+\begin{tabularx}{\linewidth}{P{3.4cm}YY}
+\toprule Vấn đề & Bằng chứng & Cách xử lý\\\midrule
+Thiếu giá trị số & 5 cột, cùng 5 dòng. & Loại dòng, không nội suy nhãn/metrics.\\
+Đầu vào mâu thuẫn & 88 nhóm, 889 dòng sau lọc hợp lệ. & Loại cả nhóm trước chia tập.\\
+Vector lặp còn lại & 1.260 dòng sau hai bước trên. & Giữ một quan sát cho mỗi vector.\\
+Đuôi phân bố dài & Mean lớn hơn median ở nhiều metrics. & Giữ giá trị hợp lệ; log1p chỉ để vẽ.\\
+Tương quan cao & 53 cặp có trị tuyệt đối Spearman trên 0,9. & Báo rõ khi diễn giải; chưa loại feature trong baseline.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\clearpage

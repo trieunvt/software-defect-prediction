@@ -1,0 +1,196 @@
+\chapter{Thiết kế giao diện và các luồng sử dụng}
+\section{Từ wireframe đến màn hình đang chạy}
+Báo cáo mockups ban đầu xác định giao diện desktop theo ba vai trò.
+Bản cuối giữ cấu trúc đó, thêm các bước kiểm tra và giải thích ngay trong
+luồng người dùng đang thực hiện. Bộ ảnh ở chương này được chụp lại từ
+instance demo riêng trên Chromium, với dữ liệu JM1 và các tài khoản demo.
+Các số trên ảnh chỉ minh họa hành vi ứng dụng.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=.6cm,font=\small]
+\draw[Frame] (0,0) rectangle (14,7);
+\fill[Pale] (0,0) rectangle (2.6,7);
+\draw[Frame] (2.6,0) -- (2.6,7);
+\draw[Frame] (2.6,6) -- (14,6);
+\node[align=center] at (1.3,4.7) {ModuleScope\\Menu vai trò};
+\node[align=center] at (1.3,1.0) {Tài khoản\\Sign out};
+\node[anchor=west] at (3,6.5) {Workspace / Tác vụ hiện tại};
+\draw[Frame] (3,1) rectangle (9.1,5.4);
+\draw[Frame] (9.5,1) rectangle (13.5,5.4);
+\node[align=center] at (6.05,3.2) {Đầu vào theo nhóm\\hoặc CSV preview\\Kiểm tra trước khi chạy};
+\node[align=center] at (11.5,3.2) {Kết quả có version\\Giải thích\\Feedback};
+\end{tikzpicture}
+\caption{Wireframe tái dựng từ thiết kế ban đầu cho tác vụ đánh giá một module.}\label{fig:wireframe}
+\end{figure}
+Sidebar cố định vị trí điều hướng, phần nội dung ưu tiên tác vụ hiện tại.
+Nền trắng và viền mảnh phân tách vùng, xanh trầm dành cho hành động chính.
+Trạng thái luôn có chữ kèm màu. Trên form, label, ký hiệu JM1 và đơn vị
+đặt gần giá trị để hạn chế nhầm trường. Phạm vi hỗ trợ là web trên máy tính.
+
+\clearpage
+\section{Điều hướng theo vai trò}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[
+box/.style={draw=Frame,fill=Pale,align=center,font=\small,text width=3.6cm,minimum height=1.4cm},
+arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=.7cm and .65cm]
+\node[box,text width=2.7cm,minimum height=.7cm] (login) {Sign in};
+\node[box,below=of login] (user) {\textbf{User}\\Overview\\New prediction\\My history};
+\node[box,left=of user] (admin) {\textbf{Admin}\\Accounts\\System log};
+\node[box,right=of user] (ds) {\textbf{Data Scientist}\\Performance\\Model\\Dataset \& feedback};
+\node[below=.65cm of user,font=\small] (common) {Dùng chung: My account / Sign out};
+\draw[arr] (login) -- (user);
+\draw[arr] (login.west) -| (admin.north);
+\draw[arr] (login.east) -| (ds.north);
+\end{tikzpicture}
+\caption{Sitemap kế thừa báo cáo mockups, theo quyền của tài khoản đăng nhập.}\label{fig:sitemap}
+\end{figure}
+\Screen{.92}{.34\textheight}{sign-in.png}{Điểm vào chung của hệ thống; vai trò được xác định sau đăng nhập.}
+Người dùng không chọn vai trò trong form đăng nhập. Server kiểm tra tài
+khoản rồi trả menu tương ứng. Một User không có link quản trị model hoặc
+tài khoản; một Admin không có form gửi dự đoán. Khi session hết hạn, UI
+đưa người dùng về Sign in thay vì tiếp tục hiển thị thao tác không có quyền.
+
+\clearpage
+\section{Overview và bước bắt đầu công việc}
+\Screen{1}{.51\textheight}{overview.png}{Overview của User: bắt đầu đánh giá, tra cứu gần đây và nhắc review.}
+Overview đặt nút Assess a module và các bản ghi gần đây ở đầu luồng.
+Số lượt đánh giá, số cảnh báo, số đã phản hồi và số chưa phản hồi có cùng
+phạm vi dữ liệu cá nhân. Người dùng có thể mở lại kết quả mà không nhập lại
+metrics. Phần hướng dẫn nhắc dùng dự đoán để ưu tiên kiểm thử.
+
+Review requested chọn một phần bản ghi bằng hash ID, độc lập với nhãn dự
+đoán. Mục này khuyến khích review cả kết quả có vẻ đúng, thay vì chỉ thu
+được phản hồi lúc người dùng thấy sai. Cơ chế vẫn phụ thuộc việc người dùng
+có bằng chứng và có thực hiện review; nó chưa bảo đảm mẫu phản hồi đại diện.
+
+\section{Trạng thái và phản hồi thao tác}
+Các trang có trạng thái chờ dữ liệu, đang xử lý, danh sách rỗng, lỗi và lưu
+thành công. Nút gửi tạm bị vô hiệu trong lúc xử lý. Lỗi xuất hiện gần tác vụ,
+CSV chỉ rõ dòng/cột và model upload ghi lý do bị từ chối. Điều này giúp
+người dùng biết cần sửa dữ liệu, kiểm tra quyền hay chờ kết quả.
+
+\clearpage
+\section{Nhập metrics và đọc một kết quả}
+\Screen{.98}{.27\textheight}{mccabe-fields.png}{Một nhóm trường McCabe: nhãn, ký hiệu gốc, đơn vị và khoảng JM1.}
+Form giữ 21 metrics theo ba nhóm McCabe, Halstead và Code counts.
+Tên module giúp tra cứu nhưng không phải feature của model.
+Ví dụ JM1 hỗ trợ kiểm tra thao tác; không thay cho dữ liệu đo từ module
+của người dùng. Các trường nhận số không âm, có kiểm tra lại tại API.
+
+\Screen{.55}{.23\textheight}{result-metadata.png}{Metadata của một dự đoán: threshold, version, thời điểm và ID bản ghi.}
+Kết quả gồm nhãn Clean/Defective và score ước lượng. Threshold giải thích
+ranh giới tạo nhãn; version cho phép đối chiếu đúng artifact. Người đọc
+không được nhầm score của một module với accuracy của cả hệ thống.
+
+Các giá trị ngoài khoảng quan sát của JM1 có cảnh báo để người dùng kiểm
+tra đơn vị và nguồn đo. Một giá trị hợp lệ về định dạng vẫn có thể khác
+miền dữ liệu train; việc cho phép chạy không chứng minh dự đoán đáng tin
+cậy ở miền mới.
+
+\clearpage
+\section{Giải thích một dự đoán và ghi nhận thực tế}
+\Screen{.78}{.25\textheight}{local-effect-chart.png}{Sáu metric có ảnh hưởng giả định lớn nhất; đơn vị điểm phần trăm.}
+\Screen{.78}{.22\textheight}{local-effect-table.png}{Bảng đặt giá trị đầu vào, trung vị tham chiếu và hiệu ứng cạnh nhau.}
+Phần giải thích gắn với version của bản ghi. Mỗi hàng thay đúng một metric
+bằng trung vị tham chiếu và tính lại score. Thanh dương/âm diễn tả hướng
+thay đổi của model, không xác định nguyên nhân hay dòng code có lỗi.
+Sáu hàng là cách rút gọn hiển thị, không phải bước chọn feature khi train.
+
+Sau khi có kết quả kiểm thử hoặc review code, User chọn Correct nếu nhãn
+dự đoán khớp quan sát, Incorrect nếu ngược lại. Ghi chú lưu bằng chứng hoặc
+bối cảnh. Save feedback tạo/cập nhật nhãn quan sát, còn kết quả model ban
+đầu vẫn được giữ để tính metrics.
+
+\clearpage
+\section{Lịch sử cá nhân và tài khoản}
+\Screen{1}{.40\textheight}{history.png}{My history có tìm kiếm, lọc, phân trang và mở chi tiết bản ghi.}
+My history trả lời ba câu hỏi: module nào đã được đánh giá, model nào tạo
+ra kết quả và bản ghi đã có feedback chưa. Open hiển thị đầu vào gốc,
+giải thích và form cập nhật review. Backend giới hạn owner nên chỉnh URL
+không cho phép xem lịch sử của người khác.
+
+\Screen{.74}{.25\textheight}{feedback-form.png}{Feedback cần lựa chọn Correct/Incorrect trước khi lưu.}
+My account cho phép đổi mật khẩu với mật khẩu hiện tại và xác nhận mật
+khẩu mới. Sau đổi thành công, các session liên quan bị thu hồi; người dùng
+đăng nhập lại. Admin quản lý quyền của tài khoản khác bằng trang riêng.
+
+\clearpage
+\section{CSV: kiểm tra rồi mới thực hiện}
+\Screen{1}{.31\textheight}{02-csv-validation.png}{File thiếu loc ở dòng CSV 3 bị báo lỗi; Run chưa được phép.}
+\Screen{1}{.31\textheight}{03-batch-completed.png}{Batch hợp lệ tạo kết quả, tải CSV và mở lịch sử.}
+Mẫu 32 module giúp người dùng hiểu header và kiểm tra đủ hai lớp JM1.
+CSV nhận đúng 21 tên cột gốc, thêm source\_file nếu cần; giới hạn 2 MB và
+200 dòng. File đúng cấu trúc vẫn phải qua kiểm tra từng giá trị.
+
+Preview không ghi lịch sử. Chỉ sau khi người dùng xác nhận và Run,
+batch mới được commit. Nếu một dòng lỗi thì chưa chạy cả batch; nếu
+version thay đổi thì cần preview lại. Kết quả tải xuống giữ score, nhãn
+và version. Cơ chế này giảm nhập lặp, chưa tự trích xuất metrics từ code C.
+
+\clearpage
+\section{Performance: kết quả quan sát và phân bố đầu vào}
+\Screen{1}{.27\textheight}{trend.png}{Timeline theo kỳ/version; số dự đoán, số review và coverage đi cùng F1.}
+\Screen{1}{.22\textheight}{drift-chart.png}{So sánh tỷ lệ trong các bin của một metric với tập tham chiếu của model.}
+Data Scientist chọn version, khoảng ngày UTC và Week/Month. F1 trên biểu
+đồ cần ít nhất 5 review trong một kỳ/version; bảng vẫn hiện metrics của
+kỳ ít mẫu với nhãn Small sample. Các nhãn quan sát là feedback mới nhất,
+nên timeline không phải ảnh chụp lịch sử về thông tin đã biết lúc đó.
+
+Drift dùng cả dự đoán chưa review và cần ít nhất 30 đầu vào để tính PSI.
+Đổi metric cho thấy phân bố tương ứng. PSI 0,2 là ngưỡng gợi ý kiểm tra;
+thay đổi phân bố có thể xảy ra mà chất lượng chưa giảm, hoặc ngược lại.
+Ảnh demo có thể chỉ có một kỳ; báo cáo không tạo thêm ngày giả để kéo dài
+đường biểu diễn.
+
+\clearpage
+\section{Model: kiểm định và quản lý vòng đời}
+\Screen{1}{.29\textheight}{candidates.png}{Danh sách candidate có trạng thái kiểm định, trước khi xác nhận kích hoạt.}
+\Screen{1}{.29\textheight}{global-importance.png}{Permutation importance trên tập tham chiếu cố định, kèm độ biến thiên hai lần lặp.}
+File lỗi bị rejected và không thay active. File hợp lệ chuyển validated,
+nhưng chỉ Activate candidate cùng xác nhận mới đổi model. Bản cũ được
+lưu trong Archived versions; Restore kiểm định lại artifact trước khi
+đưa về active. Dự đoán cũ vẫn giữ version khi được tạo.
+
+Feature importance phục vụ Data Scientist xem hành vi tổng thể của model,
+khác giải thích một module. Tập tham chiếu 128 mẫu có thể giao với train;
+biểu đồ không được dùng làm benchmark holdout. Candidate qua kiểm định
+mới chỉ đủ điều kiện tương thích, chưa được chứng minh tốt hơn baseline.
+
+\clearpage
+\section{Dataset, phản hồi và tác vụ quản trị}
+\Screen{1}{.35\textheight}{dataset-feedback.png}{Dataset profile và dữ liệu đã review dành cho Data Scientist.}
+Trang Dataset \& feedback giữ thông tin nguồn dữ liệu, các bước lọc và
+nút Export feedbacks.csv/Export full history. Phân biệt hai loại export
+giúp tránh coi bản ghi chưa review là Clean. CSV chứa model version để
+Data Scientist quyết định phạm vi dữ liệu cho thí nghiệm mới.
+
+\clearpage
+\section{Quản lý tài khoản và mật khẩu}
+\Screen{1}{.40\textheight}{accounts.png}{Accounts của Admin: danh sách quyền/trạng thái và form tạo tài khoản.}
+Accounts cho phép tạo, sửa vai trò và Lock/Unlock. Thay đổi quyền hoặc
+khóa thu hồi session của tài khoản liên quan. Các thao tác được ghi log
+để đối chiếu thay vì chỉ hiện thông báo tạm trên trình duyệt.
+
+Trong form tạo, Admin cấp tên, email, mật khẩu tạm và role User hoặc
+Data Scientist. Khi Edit, mật khẩu mới là tùy chọn; đổi vai trò hoặc khóa
+tài khoản thu hồi session liên quan. Thông báo kết quả giúp xác nhận thao
+tác, còn log phục vụ tra cứu sau đó.
+
+My account tách khỏi trang quản trị để mọi vai trò tự thay mật khẩu.
+Form yêu cầu mật khẩu hiện tại, mật khẩu mới tối thiểu 10 ký tự và xác
+nhận lại. Trường hợp nhập sai hoặc xác nhận không khớp không cập nhật tài
+khoản. Khi thay thành công, người dùng đăng nhập lại bằng mật khẩu mới.
+
+\clearpage
+\section{System log và đối chiếu hoạt động}
+\Screen{1}{.56\textheight}{system-log.png}{Nhật ký truy cập và hoạt động: thời gian, actor, nội dung, mã HTTP.}
+System log có bộ lọc theo nhóm sự kiện, Refresh và phân trang. Admin có
+thể tìm lại thao tác dự đoán, feedback, xuất dữ liệu, thay model hoặc đổi
+tài khoản. HTTP status cho biết request thành công hay bị từ chối.
+Mật khẩu và session token không được đưa vào nhật ký.
+
+Log giúp kiểm tra chuỗi hoạt động nhưng chưa thay thế một nền tảng
+giám sát tập trung. Khi vận hành ngoài môi trường demo, cần quy định
+backup, thời gian lưu log, phân quyền file và cách phục hồi workspace.
+Các ảnh trong chương minh họa dữ liệu của instance demo, không công bố
+accounts hoặc lịch sử sử dụng riêng của workspace đang chạy.

@@ -17,7 +17,7 @@ không cộng thành 25 dòng thiếu.
 
 \begin{table}[H]\centering\small
 \caption{Chất lượng dữ liệu ở bước EDA trên dữ liệu gốc.}\label{tab:raw-quality}
-\begin{tabularx}{\linewidth}{Yp{2.7cm}}
+\begin{tabularx}{\linewidth}{YP{2.7cm}}
 \toprule Đại lượng & Số lượng\\\midrule
 Dòng gốc & \RawRows\\
 Dòng có metrics thiếu sau chuyển số & 5\\
@@ -37,6 +37,7 @@ notebook được cung cấp. Bản tích hợp đọc dataset local, tái tạo
 số liệu train/test của báo cáo lấy từ pipeline đã triển khai.
 
 \clearpage
+\input{sections/04_quality}
 \section{Phân bố nhãn và thay đổi sau làm sạch}
 \Figure{0.29\textheight}{eda_target_distribution.png}{Phân bố nhãn trên toàn bộ dữ liệu gốc.}
 Dữ liệu gốc có \RawClean{} mẫu Clean và \RawDefective{} mẫu Defective;
@@ -103,3 +104,5 @@ Tương quan không xác lập quan hệ nhân quả. Nhiều metrics cùng mang
 gần nhau, nên không diễn giải một thanh importance nhỏ thành bằng chứng rằng
 metric đó không liên quan. Heatmap đủ 22 cột và bảng các cặp tương quan cao
 được lưu cùng kết quả EDA.
+
+\input{sections/04_correlations}

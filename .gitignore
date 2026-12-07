@@ -21,6 +21,7 @@ reports/final/*.log
 reports/final/*.out
 reports/final/*.toc
 reports/final/*.lof
+reports/final/*.lot
 reports/final/*.fls
 reports/final/*.fdb_latexmk
 demo-assets/*.pkl
