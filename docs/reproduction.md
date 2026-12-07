@@ -56,15 +56,9 @@ The command uses your host UID/GID so the exported files remain writable on Ubun
 
 Confusion matrix: `[[1249, 115], [271, 112]]` for clean/defective class order. See the [dataset record](dataset-training.md) for cleaning details and interpretation.
 
-## Verification record
+## Verification
 
-The expanded report uses fresh Chromium screenshots and vector figures scored from the saved baseline. All 70 automated tests passed. See the [final verification record](final-verification.md) for document coverage and checks.
-
-Verified for release `v1.0.1` in December 2026.
-
-The Python 3.11 constrained image was built from the source repository. All 70 API/launcher tests passed on a clean Git export. A fresh workspace returned readiness 503 before initialization and 200 after training and setup.
-
-Baseline metrics matched the reference values, and demo CSV generation matched the versioned fixtures byte-for-byte. Chromium checks covered prediction, feedback, history, CSV export/import, explanations, monitoring, model activation/rollback, account management and password changes. The report rebuilt with 13 pages, including 10 content pages.
+The application has 70 API/launcher tests. Current document checks cover monochrome output, contact fonts, header links and agreement between the baseline metrics and plotted figures. See the [verification guide](final-verification.md) for scope.
 
 ## Demo and verification
 

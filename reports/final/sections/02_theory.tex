@@ -1,87 +1,40 @@
 \chapter{Cơ sở thuật toán}
 \section{Cây quyết định và Random Forest}
-Cây quyết định chia không gian đầu vào bằng các điều kiện trên metrics.
-Tại một nút, độ hỗn tạp Gini cho hai lớp được viết:
+Cây quyết định phân loại module bằng các điều kiện trên metrics.
+Độ hỗn tạp Gini tại một nút được tính như sau:
 \[
-G=1-\sum_{k=0}^{1}p_k^2.
+G=1-\sum_{k=0}^{1}p_k^2,
 \]
-Ở cấu hình có trọng số lớp, $p_k$ được tính từ trọng số của các mẫu.
-Một phép chia tốt làm giảm Gini có trọng số của hai nút con.
+trong đó $p_k$ là tỷ lệ có trọng số của lớp $k$. Cây chọn phép chia làm
+giảm Gini có trọng số của hai nút con.
 
-Random Forest huấn luyện nhiều cây trên các mẫu bootstrap. Tại mỗi lần tìm
-phép chia, cây chỉ xét một tập con đặc trưng ngẫu nhiên. Hai nguồn ngẫu nhiên
-này giúp các cây có khác biệt, từ đó giảm phụ thuộc vào một cây đơn lẻ.
-scikit-learn lấy trung bình xác suất từ các cây:
+Random Forest huấn luyện nhiều cây trên các mẫu bootstrap, tức lấy mẫu
+có hoàn lại từ tập train. Mỗi lần tìm phép chia, cây xét một tập con đặc
+trưng ngẫu nhiên. scikit-learn lấy trung bình xác suất từ các cây:
 \[
 \widehat p(y=1\mid x)=\frac{1}{T}\sum_{t=1}^{T}\widehat p_t(y=1\mid x),
-\qquad
-\widehat y=\mathbf{1}[\widehat p\geq 0{,}5].
+\qquad \widehat y=\mathbf{1}[\widehat p\geq0{,}5].
 \]
-Xác suất ở một lá phản ánh tỷ lệ lớp theo trọng số của mẫu đi tới lá.
-Giá trị $\widehat p$ là đầu ra của model; project chưa kiểm định hiệu chỉnh
-xác suất nên không xem đây là xác suất rủi ro đã được hiệu chuẩn ngoài thực tế.
+Xác suất tại một lá là tỷ lệ lớp có trọng số của các mẫu tới lá.
+Cách kết hợp này được mô tả trong
+\href{https://scikit-learn.org/1.7/modules/ensemble.html}{tài liệu scikit-learn 1.7.2}.
 
 \begin{table}[H]\centering\small
-\caption{Cấu hình baseline được triển khai.}\label{tab:parameters}
+\caption{Cấu hình Random Forest trong hệ thống.}\label{tab:parameters}
 \begin{tabularx}{\linewidth}{P{4.1cm}Y}
 \toprule Tham số & Giá trị\\\midrule
 Số cây / độ sâu tối đa & 220 / 18\\
 Số mẫu tối thiểu tại lá & 2\\
-Tiêu chí chia / đặc trưng xét & Gini / \Code{sqrt}\\
+Tiêu chí chia / số đặc trưng xét & Gini / \Code{sqrt}\\
 Bootstrap / số worker & Có / 1\\
 Trọng số lớp & \Code{balanced\_subsample}\\
-Seed / threshold & 261 / 0,5\\
+Seed / ngưỡng phân loại & 261 / 0,5\\
 \bottomrule
 \end{tabularx}
 \end{table}
-Với \Code{balanced\_subsample}, trọng số lớp được tính lại trong từng mẫu
-bootstrap, tỷ lệ nghịch với tần suất lớp:
-$w_k=N/(K N_k)$, với $K=2$.
-Cấu hình và ngưỡng được giữ cố định cho lần đánh giá này; không có bước chọn
-tham số dựa trên kết quả holdout.
-
-\clearpage
-\section{Giải thích dự đoán và theo dõi đầu vào}
-\textbf{Ảnh hưởng một metric.} Với module $x$, hệ thống thay riêng metric $j$
-bằng trung vị tham chiếu $m_j$ rồi tính:
-\[
-\Delta_j=\widehat p(x)-\widehat p(x_{j\leftarrow m_j}).
-\]
-UI biểu diễn $100\Delta_j$ bằng điểm phần trăm (pp). Giá trị dương nghĩa là
-đầu vào gốc cho xác suất cao hơn biến thể thay bằng trung vị. Phép thử này mô tả
-hành vi model, không xác định nguyên nhân hoặc vị trí lỗi. Các ảnh hưởng không
-cộng lại được; metrics tương quan có thể làm biến thể giả định thiếu thực tế.
-
-\textbf{Permutation importance.} Hệ thống đo mức giảm ROC-AUC khi xáo trộn
-từng metric trên một tập tham chiếu cố định, phân tầng, gồm 128 mẫu và hai lần
-lặp. Khi nhiều metrics tương quan, thông tin thay thế giữa chúng có thể làm
-ảnh hưởng riêng bị che khuất. Tập tham chiếu có thể trùng tập train của model
-được upload, nên biểu đồ này không thay thế đánh giá độc lập.
-
-\textbf{Phân bố đầu vào.} Mỗi metric có các khoảng cố định từ phân vị tham
-chiếu, kèm khoảng ngoài miền. Hệ thống so tỷ lệ ở từng khoảng bằng PSI:
-\[
-\mathrm{PSI}=\sum_b (c_b-r_b)\ln\frac{c_b}{r_b}.
-\]
-$r_b$ và $c_b$ lần lượt là tỷ lệ tham chiếu và tỷ lệ đầu vào hiện tại.
-Giá trị tỷ lệ được chặn dưới ở $10^{-6}$ để tránh chia cho 0.
-UI chỉ tính PSI khi có ít nhất 30 đầu vào; mức 0,2 dùng để gợi ý kiểm tra.
-PSI không dùng nhãn và không tự chứng minh chất lượng dự đoán suy giảm.
-
-\section{Cơ sở lựa chọn}
-Random Forest phù hợp với dữ liệu bảng có quan hệ phi tuyến và không yêu cầu
-chuẩn hóa thang đo để tìm phép chia. Lựa chọn này vẫn cần được đánh giá bằng
-metrics của lớp lỗi. EDA cho thấy nhiều metrics tương quan và phân bố lệch;
-đó là đặc điểm cần báo cáo, không phải bằng chứng bảo đảm model đạt chất lượng cao.
-
-\clearpage
-\section{Cách các cây tạo một dự đoán}
-Một cây dùng các điều kiện như $x_j\leq a$ để đưa module xuống một lá.
-Ngưỡng và đặc trưng được học từ dữ liệu train, không phải các quy tắc an toàn
-do người viết đặt trước. Bootstrap lấy mẫu có hoàn lại nên từng cây nhận
-một tập quan sát khác nhau. Tập đặc trưng ngẫu nhiên tiếp tục tạo khác biệt
-giữa các cây. Cách kết hợp xác suất được mô tả trong tài liệu
-\href{https://scikit-learn.org/1.7/modules/ensemble.html}{scikit-learn 1.7.2}.
+Trọng số lớp được tính lại trong từng mẫu bootstrap theo
+$w_k=N/(K N_k)$, với $K=2$. Hệ thống giữ đủ 21 metrics theo thứ tự CSV.
+Các tham số và ngưỡng được cố định cho lần đánh giá này.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
@@ -93,7 +46,7 @@ arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=.6cm and .7cm]
 \node[box,left=of tree2] (tree1) {Cây 1\\Xác suất tại lá};
 \node[box,right=of tree2] (tree3) {Cây 220\\Xác suất tại lá};
 \node[box,below=of tree2] (mean) {Trung bình 220 xác suất};
-\node[box,below=of mean] (decision) {So với threshold 0,5\\Clean / Defective};
+\node[box,below=of mean] (decision) {So với ngưỡng 0,5\\Clean / Defective};
 \draw[arr] (data) -- (sample);
 \draw[arr] (sample) -- (tree2);
 \draw[arr] (sample.west) -| (tree1.north);
@@ -103,50 +56,42 @@ arr/.style={-{Latex[length=2mm]},draw=Brand},node distance=.6cm and .7cm]
 \draw[arr] (tree3.south) |- (mean.east);
 \draw[arr] (mean) -- (decision);
 \end{tikzpicture}
-\caption{Cách Random Forest kết hợp các cây; sơ đồ khái niệm, không phải cấu trúc một cây đã học.}\label{fig:forest}
+\caption{Cách Random Forest kết hợp kết quả từ các cây.}\label{fig:forest}
 \end{figure}
-
-\section{Vai trò của tham số}
-Giới hạn độ sâu và số mẫu tối thiểu ở lá kiểm soát mức chi tiết mà mỗi cây
-có thể học. Trọng số lớp thay đổi đóng góp của mẫu trong các phép chia;
-nó không tạo thêm quan sát lỗi và không tự bảo đảm recall cao.
-Số cây tăng khả năng lấy trung bình giữa các cây nhưng cũng tăng kích
-thước artifact và chi phí inference. Baseline dùng một worker để hạn chế
-việc cạnh tranh tài nguyên khi chạy web và khi kiểm định.
-
-Project giữ nguyên 21 metrics, kể cả các metrics tương quan cao, để thống
-nhất schema giữa dataset, notebook, API và UI. Đây là lựa chọn baseline
-có thể kiểm chứng; chưa có thực nghiệm ablation để kết luận giữ toàn bộ
-metrics là tối ưu.
+Độ sâu tối đa và số mẫu tối thiểu tại lá giới hạn mức chi tiết của cây.
+Trọng số lớp điều chỉnh đóng góp của mẫu khi huấn luyện; số cây quyết
+định số xác suất được lấy trung bình. Đầu ra của model chưa được hiệu
+chỉnh xác suất.
 
 \clearpage
-\section{Đầu ra, ngưỡng và ý nghĩa thực tế}
-Đầu ra nhị phân phụ thuộc threshold. Với $\widehat p=0{,}49$ và ngưỡng
-0,5, hệ thống trả Clean; điều này không đồng nghĩa module không cần kiểm
-thử. Ngược lại, một cảnh báo Defective cần được xác minh bằng bằng chứng
-thực tế. UI đặt xác suất, threshold và model version cạnh nhãn để người
-đọc biết cơ sở của lần phân loại.
+\section{Giải thích một dự đoán}
+Với module $x$, hệ thống thay riêng metric $j$ bằng trung vị tham chiếu
+$m_j$ rồi tính:
+\[
+\Delta_j=\widehat p(x)-\widehat p(x_{j\leftarrow m_j}).
+\]
+UI hiển thị $100\Delta_j$ bằng điểm phần trăm (pp), kèm giá trị đầu vào
+và trung vị. Hiệu ứng dương nghĩa là đầu vào gốc cho xác suất cao hơn
+biến thể thay bằng trung vị. Các hiệu ứng không cộng lại được và không
+xác định nguyên nhân lỗi trong mã nguồn.
 
-Giảm threshold thường làm nhiều module được gắn nhãn lỗi hơn, nhưng việc
-chọn ngưỡng cần xét đồng thời FN, FP và chi phí kiểm tra. Project chưa
-chọn ngưỡng theo chi phí vận hành. Không dùng lại holdout nhiều lần để tìm
-một điểm cho kết quả đẹp rồi báo cáo như đánh giá độc lập.
+\section{Permutation importance}
+Hệ thống đo mức giảm ROC-AUC khi xáo trộn từng metric trên tập tham
+chiếu phân tầng gồm 128 mẫu, lặp hai lần. UI hiển thị trung bình và
+độ biến thiên của kết quả. Các metrics tương quan có thể thay thế thông
+tin cho nhau khi một cột bị xáo trộn.
 
-\section{Ba loại thông tin cần phân biệt}
-\begin{table}[H]\centering\small
-\caption{Phân biệt kết quả dự đoán, giải thích và đánh giá.}\label{tab:evidence-types}
-\begin{tabularx}{\linewidth}{P{3.3cm}YY}
-\toprule Thông tin & Trả lời câu hỏi & Giới hạn\\\midrule
-Nhãn và model score & Model phân loại module hiện tại thế nào? & Score chưa được kiểm định hiệu chỉnh xác suất.\\
-Thay một metric bằng trung vị & Score đổi ra sao theo một thay đổi giả định? & Không xác định nguyên nhân lỗi; các hiệu ứng không cộng lại.\\
-Permutation importance & Model phụ thuộc metric nào trên tập tham chiếu? & Phụ thuộc tập và metric chấm điểm; tương quan có thể che ảnh hưởng.\\
-Holdout metrics & Model nhận ra nhãn ở tập đã giữ riêng ra sao? & Chỉ đại diện protocol và quần thể JM1 đã làm sạch.\\
-Feedback/PSI & Điều gì đang được quan sát khi sử dụng? & Chịu ảnh hưởng độ bao phủ review; PSI không đo trực tiếp chất lượng.\\
-\bottomrule
-\end{tabularx}
-\end{table}
-Việc đặt các thông tin này vào đúng màn hình là một phần của thiết kế hệ
-thống. User cần giải thích gắn với một dự đoán đã lưu; Data Scientist cần
-biểu đồ tổng hợp, nguồn tham chiếu và số lượng quan sát. Cơ sở của permutation
-importance được đối chiếu với
-\href{https://scikit-learn.org/1.7/modules/permutation_importance.html}{tài liệu thuật toán}.
+Tập tham chiếu có thể giao với dữ liệu train của model được upload.
+Biểu đồ này dùng để xem hành vi model; kết quả holdout được báo riêng
+ở chương 6. Phương pháp được đối chiếu với
+\href{https://scikit-learn.org/1.7/modules/permutation_importance.html}{tài liệu permutation importance}.
+
+\section{Theo dõi phân bố đầu vào}
+Mỗi metric có các khoảng từ phân vị của tập train, kèm khoảng ngoài miền.
+Hệ thống so tỷ lệ tham chiếu $r_b$ và tỷ lệ hiện tại $c_b$ bằng PSI:
+\[
+\mathrm{PSI}=\sum_b(c_b-r_b)\ln\frac{c_b}{r_b}.
+\]
+Các tỷ lệ được chặn dưới ở $10^{-6}$ để tránh chia cho 0.
+PSI được tính khi có ít nhất 30 đầu vào; mức 0,2 được dùng để đánh dấu
+metric cần xem xét. Chỉ số này đo thay đổi đầu vào, không dùng nhãn thực tế.

@@ -1,4 +1,4 @@
-\chapter{Tổng hợp review và các cải tiến}
+\chapter{Nhận xét và các cải tiến}
 \section{Nhận xét đối với bản mockups}
 Review ghi nhận ba điểm mạnh: luồng làm việc khép kín cho Data Scientist;
 các chỉ số phù hợp dữ liệu lệch lớp; và thông tin phiên bản đi cùng dự
@@ -6,8 +6,8 @@ các chỉ số phù hợp dữ liệu lệch lớp; và thông tin phiên bản
 theo dõi theo thời gian và thao tác nhập 21 metrics.
 
 Bản cập nhật giữ ba vai trò, bổ sung chức năng vào các trang đã có.
-Bảng~\ref{tab:review-summary} liên kết nhận xét với hành vi có thể kiểm
-tra; các ảnh ở chương 7 minh họa kết quả thao tác.
+Bảng~\ref{tab:review-summary} tóm tắt bốn thay đổi. Ảnh và thao tác được
+trình bày ở chương 7.
 
 \begin{table}[H]\centering\small
 \caption{Bốn điểm yếu và bằng chứng thay đổi.}\label{tab:review-summary}
@@ -58,34 +58,3 @@ Kiểm tra schema và inference chặn lỗi tương thích thường gặp. Gi�
 tài nguyên và allowlist không tạo một sandbox bảo mật hoàn chỉnh.
 Quy định dùng pickle tin cậy vẫn cần được giữ; chất lượng model mới
 phải được đánh giá riêng.
-
-\clearpage
-\section{Tác động và giới hạn}
-\textbf{Giải thích.} User biết model phản ứng với thay đổi giả định nào;
-DS thấy độ phụ thuộc theo metric. Project không gọi kết quả này là
-nguyên nhân lỗi. Muốn sửa code vẫn phải xem mã nguồn và test.
-Chưa có khảo sát chứng minh người dùng hiểu biểu đồ tốt hơn bản đầu.
-
-\textbf{Theo dõi.} Coverage và Small sample làm rõ bằng chứng phía sau
-F1. Input monitoring bổ sung quan sát không cần nhãn. Hai nguồn này hỗ
-trợ phát hiện điều cần kiểm tra; chưa tự động xác nhận concept drift
-hoặc quyết định phải retrain.
-
-\textbf{Nhập CSV.} Thao tác hàng loạt giảm nhập lặp và cho phép kiểm tra
-trước commit. Lựa chọn này đáp ứng hướng upload dữ liệu trong review;
-project chưa tự đọc file C để trích metrics. Chất lượng metrics từ công
-cụ bên ngoài vẫn cần được kiểm tra.
-
-\textbf{Quản lý model.} Staged upload và rollback tạo chuỗi thay đổi có
-bằng chứng trên UI. Model tương thích chưa chắc tốt về precision/recall.
-Cần giữ cả kiểm tra kỹ thuật và đánh giá thống kê.
-
-\section{Các chức năng được giữ xuyên suốt}
-User vẫn có form một module, feedback và lịch sử cá nhân. DS vẫn xuất
-dữ liệu và xem offline evaluation tách khỏi metrics phản hồi.
-Admin vẫn quản lý tài khoản, trạng thái khóa và log. Bốn cải tiến mở
-rộng cách thực hiện tám yêu cầu chức năng.
-
-Ảnh cũ trong chương là tư liệu lịch sử. Các ảnh hiện tại được chụp lại,
-vì vậy version, thời điểm và số đếm demo có thể khác báo cáo tuần.
-Những khác biệt này không thay đổi protocol holdout của baseline.

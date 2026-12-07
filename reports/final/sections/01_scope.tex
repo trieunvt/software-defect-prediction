@@ -1,18 +1,4 @@
-\chapter{Bài toán và stakeholders}
-\section{Bối cảnh và câu hỏi nghiên cứu}
-Trong một đợt kiểm thử, số module cần xem xét thường lớn hơn nguồn lực của
-nhóm QA. Các thông số về quy mô và độ phức tạp tạo một nguồn tín hiệu để sắp
-xếp thứ tự kiểm tra. Project học quan hệ giữa 21 metrics và nhãn lỗi đã
-quan sát trong JM1, rồi đưa model vào một ứng dụng có thể sử dụng và kiểm
-chứng qua trình duyệt.
-
-Project giải quyết đồng thời hai câu hỏi. Thứ nhất, một baseline được huấn
-luyện theo protocol có thể tái lập nhận ra module lỗi ở mức nào? Thứ hai,
-người dùng và Data Scientist cần những thông tin, thao tác và bằng chứng gì
-để sử dụng kết quả mà vẫn truy vết được dữ liệu và phiên bản?
-Phần thuật toán và phần giao diện được đánh giá riêng nhưng liên kết bằng
-cùng đầu vào, nhãn, threshold và version.
-
+\chapter{Bài toán và các bên liên quan}
 \section{Mục tiêu}
 Bài toán đặt ra là ước lượng một module có lỗi hay không từ các thông số cấu
 trúc mã nguồn. Trong phạm vi JM1, mỗi dòng biểu diễn một module với 21 metrics
@@ -35,18 +21,17 @@ Nhóm phát triển/QA & Dùng kết quả trong kế hoạch review và kiểm 
 \bottomrule
 \end{tabularx}
 \end{table}
-Các lợi ích về tiết kiệm thời gian và chi phí là mục tiêu ứng dụng, chưa được
-đo bằng khảo sát người dùng hoặc một thử nghiệm vận hành có nhóm đối chứng.
+Báo cáo đánh giá chức năng và chất lượng dự đoán; chưa đo thời gian hoặc chi phí kiểm thử tiết kiệm được.
 
 \section{Phạm vi sản phẩm}
 ModuleScope cung cấp giao diện web nền trắng, phân quyền theo phiên đăng nhập,
-dự đoán thật từ scikit-learn và lưu dữ liệu cục bộ. Chức năng nhập CSV giảm thao
+dự đoán bằng scikit-learn và lưu dữ liệu cục bộ. Chức năng nhập CSV giảm thao
 tác lặp; giải thích metrics hỗ trợ đọc kết quả; quản lý version cho phép kiểm
 định, kích hoạt riêng và rollback. Các chức năng này tạo một chu trình từ dự
 đoán, phản hồi đến cập nhật model có thể trình diễn và kiểm tra lại.
 
 \clearpage
-\section{Từ các báo cáo tiến độ đến bản tổng kết}
+\section{Các mốc thực hiện}
 Đặc tả đã duyệt xác định ba vai trò và tám nhóm chức năng. Báo cáo mockups
 ban đầu tập trung vào điều hướng, wireframe desktop và vị trí thao tác cho
 từng yêu cầu. Bản cập nhật sau review giữ các luồng đó, bổ sung bốn cải tiến
@@ -54,7 +39,7 @@ có thể kiểm tra trực tiếp. Báo cáo cuối kết nối các phần đ�
 dữ liệu, thuật toán, kết quả thực nghiệm và hướng dẫn tái lập.
 
 \begin{table}[H]\centering\small
-\caption{Nội dung được kế thừa từ các mốc thực hiện.}\label{tab:milestones}
+\caption{Các mốc thực hiện đề tài.}\label{tab:milestones}
 \begin{tabularx}{\linewidth}{P{3.1cm}YY}
 \toprule Mốc & Nội dung đã có & Nội dung trong báo cáo cuối\\\midrule
 Đặc tả được duyệt & Stakeholders, chức năng và kiến trúc tổng thể. & Bài toán, phân quyền, yêu cầu và thiết kế hệ thống.\\
@@ -64,18 +49,6 @@ Thực nghiệm và tổng kết & EDA, baseline, công cụ tái lập và ki�
 \bottomrule
 \end{tabularx}
 \end{table}
-Hai báo cáo tiến độ được dùng làm tư liệu tổng hợp: bản mockups ban đầu và
-bản cập nhật bốn điểm yếu. Những câu mô tả trạng thái cũ, như upload rồi
-kích hoạt ngay, được đặt trong bối cảnh lịch sử; phần mô tả sản phẩm hiện tại
-luôn theo quy trình kiểm định và xác nhận kích hoạt.
-
-\section{Mục tiêu kiểm chứng}
-Sản phẩm cần bảo đảm người dùng hoàn thành được một vòng thao tác:
-nhập dữ liệu hợp lệ, nhận kết quả có phiên bản, lưu phản hồi và mở lại lịch
-sử. Data Scientist phải xuất được dữ liệu, đọc monitoring và thay model có
-kiểm soát. Admin phải quản lý quyền và truy vết hoạt động.
-
-Về thực nghiệm, số liệu phải có dataset hash, cách làm sạch, split, seed,
-tham số và tập đánh giá xác định. Bảng đánh giá được dựng lại từ model đã
-lưu; số trên ảnh demo không thay cho holdout. Mỗi hình được phân biệt theo
-mục đích: minh họa thiết kế, dữ liệu gốc, kết quả holdout hoặc thao tác demo.
+Báo cáo tổng hợp bản mockups ban đầu và bản cập nhật bốn điểm yếu.
+Các màn hình hiện tại được trình bày ở chương 7; chương 8 đối chiếu thay đổi
+với nhận xét đã nhận.
