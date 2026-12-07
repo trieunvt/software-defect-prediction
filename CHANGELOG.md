@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 - 2026-12-07
+
+- Expand the final report with the initial UI report, review improvements, EDA and final requirements.
+- Preserve the approved cover, add a student contact column and move submission links to page headers.
+- Recreate UI evidence on a disposable instance and add vector data/evaluation figures.
+- Extend the reproduction manual with chart generation, UI capture and document checks.
+- Restrict the document builder to report/manual outputs; submission materials are prepared separately.
+
 ## 1.1.0 - 2026-12-07
 
 - Add the executed JM1 EDA notebook, reusable analysis functions and table/figure exports.

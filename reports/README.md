@@ -2,7 +2,9 @@
 
 ## Final report
 
-The final report covers stakeholders, algorithm theory, system design, JM1 EDA and preprocessing, training/deployment, evaluation and limitations. Contact details and the two submission links are in `final/submission-config.json`. Empty URLs render as `[LINK_DRIVE]` and `[LINK_YOUTUBE]`.
+The final report combines the initial mockup report, its review update, JM1 EDA and all final requirements. It contains 56 pages and 41 figures: architecture/workflow diagrams, fresh UI screenshots, data analysis and holdout evaluation plots.
+
+The approved specification supplies the original cover. Only a contact column is added beside its two students. Drive and YouTube links appear in the header of every non-cover page, including chapter openings. Empty URLs render as `[LINK_DRIVE]` and `[LINK_YOUTUBE]`. Contact details and URLs are in `final/submission-config.json`.
 
 After reproducing EDA and baseline outputs, run from the repository root:
 
@@ -10,7 +12,7 @@ After reproducing EDA and baseline outputs, run from the repository root:
 python3 scripts/build_final_materials.py --output ../final-project-submission
 ```
 
-This requires Pandoc, pdfLaTeX, latexmk, VnTeX and TikZ. It builds the final report and manuals, then copies the dataset, EDA results, evaluation and baseline model into the submission folder. The user supplies the source ZIP and both URLs. See [final manuals](../docs/final-manuals.md) for the complete workflow.
+Before building, run `scripts/reproduce_report_figures.py` to create vector charts from the recorded baseline. The build requires Pandoc, pdfLaTeX, latexmk, VnTeX and TikZ. It writes only `Final_Report.pdf`, `Reproduction_Manual.pdf` and `Reproduction_Manual.md`. It does not package datasets, models, ZIPs or audit materials. See [reproduction manual](../docs/final-manuals.md) for the complete workflow.
 
 The release PDFs are `outputs/final-report.pdf` and `outputs/final-manuals.pdf`; all build intermediates stay outside Git.
 
