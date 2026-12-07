@@ -58,7 +58,7 @@ Confusion matrix: `[[1249, 115], [271, 112]]` for clean/defective class order. S
 
 ## Verification record
 
-Final submission materials for `v1.1.0` were checked in two additional rounds. A clean Git export reproduced EDA, the executed notebook, baseline metrics, final report and manuals. All 70 automated tests passed. See the [final verification record](final-verification.md) for scope and remaining link/video steps.
+The expanded report uses fresh Chromium screenshots and vector figures scored from the saved baseline. All 70 automated tests passed. See the [final verification record](final-verification.md) for document coverage and checks.
 
 Verified for release `v1.0.1` in December 2026.
 
@@ -80,6 +80,8 @@ Use the [user guide](user-guide.md) for CSV validation, prediction explanations,
 ## Reports and submission scope
 
 The [final manuals](final-manuals.md) cover EDA, training, Docker, UI demo, verification and the final report build. Install `requirements-analysis.txt`, then run `scripts/reproduce_eda.py` and `scripts/execute_eda_notebook.py` to reproduce the EDA tables, figures and executed notebook.
+
+After baseline reproduction, run `scripts/reproduce_report_figures.py` for vector evaluation figures. The builder writes only the report and reproduction manual; datasets, code archives and videos for submission are prepared separately.
 
 Build the reports using [reports/README.md](../reports/README.md). The final report covers the [final requirements](project-final-requirements.txt), including theory, design, EDA/preprocessing, training/deployment, metrics, links and contacts. The earlier progress report documents the UI.
 

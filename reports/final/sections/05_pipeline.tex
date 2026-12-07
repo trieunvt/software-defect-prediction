@@ -34,8 +34,8 @@ Kết quả xuất gồm \Code{evaluation.json}, \Code{confusion\_matrix.csv},
 Các tham số được cố định để tái lập. Khi bổ sung feedback, CLI có thể gộp
 quan sát mới theo 21 đầu vào, ưu tiên review mới nhất rồi chia lại dữ liệu.
 Đây là thí nghiệm mới; không được dùng lại số liệu holdout cũ để mô tả model đã retrain.
+\Figure{.28\textheight}{cleaning_and_split.pdf}{Số module còn lại qua các bước; hai thanh cuối là hai phần của tập 8.731 mẫu.}\label{fig:cleaning}
 
-\clearpage
 \section{Từ artifact đến model phục vụ}
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
@@ -70,3 +70,37 @@ archive trước khi phục hồi version. Dự đoán cũ vẫn liên kết v�
 Giới hạn tiến trình và allowlist không tạo môi trường cô lập bảo mật hoàn chỉnh.
 Chỉ nhận pickle từ nguồn tin cậy. Kiểm định tương thích không chứng minh
 candidate tốt hơn model cũ; cần đánh giá chất lượng riêng trước khi triển khai.
+
+\section{Nội dung artifact và điều kiện tái lập}
+\begin{table}[H]\centering\small
+\caption{Các thành phần của model bundle.}\label{tab:bundle}
+\begin{tabularx}{\linewidth}{P{3.2cm}YY}
+\toprule Thành phần & Công dụng & Điều cần giữ\\\midrule
+Estimator & Chạy predict\_proba. & Phiên bản scikit-learn phù hợp.\\
+Feature keys/schema & Ghép cột CSV, trường UI và vector model. & Đúng 21 trường và thứ tự.\\
+Threshold & Từ score tạo nhãn. & Cùng ngưỡng khi chấm và phục vụ.\\
+Metadata & Dataset hash, split, seed, thời điểm train và metrics. & Không thay bằng số demo hoặc kết quả model khác.\\
+Reference & Trung vị, khoảng và tần suất bin từ train. & Gắn với model phục vụ giải thích và drift.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Script xuất model không tự thay active model. Cùng dataset, tham số và
+môi trường sẽ tái tạo được protocol và metrics; timestamp có thể thay
+đổi. Vì timestamp nằm trong bundle, hash artifact giữa hai lần train
+không nhất thiết giống nhau dù kết quả số học giống nhau.
+
+Các package khoa học được cố định bằng constraints và lưu lại trong
+\Code{environment.json}. Seed điều khiển split và nguồn ngẫu nhiên của
+Random Forest. Dữ liệu runtime tách khỏi mã nguồn và kết quả phân tích.
+
+\section{Feedback và lần huấn luyện tiếp theo}
+Export phản hồi chứa 21 metrics gốc, model version, nhãn dự đoán,
+Correct/Incorrect, nhãn quan sát và ghi chú. Khi retrain, CLI có thể gộp
+dữ liệu đã review, ưu tiên quan sát mới nhất khi đầu vào lặp rồi chia lại
+tập. Đây là thí nghiệm mới, cần lưu artifact và kết quả riêng.
+Feedback do người dùng chọn có thể lệch về các lỗi dễ thấy; review queue
+chỉ nhắc lấy mẫu, chưa loại bỏ được thiên lệch phản hồi.
+
+Trong báo cáo, chất lượng định lượng lấy từ baseline không gộp feedback.
+Luồng retrain hoàn thành chu trình hệ thống; chưa có thử nghiệm đối chứng
+chứng minh feedback đã tăng chất lượng.

@@ -1,0 +1,91 @@
+\chapter{Tổng hợp review và các cải tiến}
+\section{Nhận xét đối với bản mockups}
+Review ghi nhận ba điểm mạnh: luồng làm việc khép kín cho Data Scientist;
+các chỉ số phù hợp dữ liệu lệch lớp; và thông tin phiên bản đi cùng dự
+đoán. Bốn điểm yếu tập trung vào khả năng giải thích, rủi ro thay model,
+theo dõi theo thời gian và thao tác nhập 21 metrics.
+
+Bản cập nhật giữ ba vai trò, bổ sung chức năng vào các trang đã có.
+Bảng~\ref{tab:review-summary} liên kết nhận xét với hành vi có thể kiểm
+tra; các ảnh ở chương 7 minh họa kết quả thao tác.
+
+\begin{table}[H]\centering\small
+\caption{Bốn điểm yếu và bằng chứng thay đổi.}\label{tab:review-summary}
+\begin{tabularx}{\linewidth}{P{3.3cm}YY}
+\toprule Điểm yếu trong review & Thay đổi đã thực hiện & Dấu hiệu kiểm tra\\\midrule
+Chỉ có nhãn/score, khó hiểu đóng góp của metrics. &
+Giải thích từng dự đoán và permutation importance theo model. &
+Mở record để thấy Input/Reference/Effect; DS xem biểu đồ theo version.\\
+Upload thay active ngay, thiếu kiểm tra và rollback. &
+Kiểm định riêng, candidate chờ, Activate/Restore có xác nhận. &
+File lỗi giữ A; file đúng vẫn giữ A; sau xác nhận chuyển B và phục hồi A.\\
+Thiếu timeline và data drift. &
+Week/Month, lọc version/ngày, coverage, sample queue và PSI. &
+Số review và nhãn thiếu mẫu được công khai; đầu vào chưa review vẫn vào phân bố.\\
+Nhập tay dễ sai, khó chạy nhiều module. &
+CSV template, preview, commit có xác nhận và tải kết quả. &
+loc thiếu ở dòng 3 chặn Run; CSV đúng chạy 32 dòng và mở lại history.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+Các thay đổi có cơ sở kỹ thuật ở chương 2, 3, 5. Kịch bản kiểm tra chi
+tiết nằm trong reproduction manual. Việc giữ các điều kiện số mẫu và
+version giúp người đọc hiểu vì sao một màn hình chưa có chỉ số để hiển thị.
+
+\clearpage
+\section{Đối chiếu bước thay model trước và sau review}
+\Screen{1}{.39\textheight}{history/model-initial.png}{Ảnh lịch sử từ báo cáo mockups ban đầu: Upload and activate model là một hành động.}
+Ở bản đầu, nút upload gộp tiếp nhận artifact với kích hoạt. Dù có xác
+nhận nguồn file và lưu artifact, người dùng chưa được kiểm tra candidate
+trên UI trước khi thay model phục vụ.
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\small,arr/.style={-{Latex[length=2mm]},draw=Brand},
+box/.style={draw=Frame,fill=Pale,align=center,text width=2.6cm,minimum height=.8cm},node distance=.55cm]
+\node[box] (upload) {Upload};
+\node[box,right=of upload] (validate) {Validate\\hoặc Reject};
+\node[box,right=of validate] (candidate) {Candidate\\active giữ A};
+\node[box,right=of candidate] (activate) {Xác nhận\\active thành B};
+\node[box,below=.65cm of candidate] (restore) {Restore A\\kiểm định lại};
+\draw[arr] (upload) -- (validate);
+\draw[arr] (validate) -- (candidate);
+\draw[arr] (candidate) -- (activate);
+\draw[arr] (activate.south) |- (restore.east);
+\end{tikzpicture}
+\caption{Bản hiện tại tách các quyết định; rollback không gán lại version cho lịch sử dự đoán.}
+\end{figure}
+Kiểm tra schema và inference chặn lỗi tương thích thường gặp. Giới hạn
+tài nguyên và allowlist không tạo một sandbox bảo mật hoàn chỉnh.
+Quy định dùng pickle tin cậy vẫn cần được giữ; chất lượng model mới
+phải được đánh giá riêng.
+
+\clearpage
+\section{Tác động và giới hạn}
+\textbf{Giải thích.} User biết model phản ứng với thay đổi giả định nào;
+DS thấy độ phụ thuộc theo metric. Project không gọi kết quả này là
+nguyên nhân lỗi. Muốn sửa code vẫn phải xem mã nguồn và test.
+Chưa có khảo sát chứng minh người dùng hiểu biểu đồ tốt hơn bản đầu.
+
+\textbf{Theo dõi.} Coverage và Small sample làm rõ bằng chứng phía sau
+F1. Input monitoring bổ sung quan sát không cần nhãn. Hai nguồn này hỗ
+trợ phát hiện điều cần kiểm tra; chưa tự động xác nhận concept drift
+hoặc quyết định phải retrain.
+
+\textbf{Nhập CSV.} Thao tác hàng loạt giảm nhập lặp và cho phép kiểm tra
+trước commit. Lựa chọn này đáp ứng hướng upload dữ liệu trong review;
+project chưa tự đọc file C để trích metrics. Chất lượng metrics từ công
+cụ bên ngoài vẫn cần được kiểm tra.
+
+\textbf{Quản lý model.} Staged upload và rollback tạo chuỗi thay đổi có
+bằng chứng trên UI. Model tương thích chưa chắc tốt về precision/recall.
+Cần giữ cả kiểm tra kỹ thuật và đánh giá thống kê.
+
+\section{Các chức năng được giữ xuyên suốt}
+User vẫn có form một module, feedback và lịch sử cá nhân. DS vẫn xuất
+dữ liệu và xem offline evaluation tách khỏi metrics phản hồi.
+Admin vẫn quản lý tài khoản, trạng thái khóa và log. Bốn cải tiến mở
+rộng cách thực hiện tám yêu cầu chức năng.
+
+Ảnh cũ trong chương là tư liệu lịch sử. Các ảnh hiện tại được chụp lại,
+vì vậy version, thời điểm và số đếm demo có thể khác báo cáo tuần.
+Những khác biệt này không thay đổi protocol holdout của baseline.
