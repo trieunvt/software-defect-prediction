@@ -1,7 +1,7 @@
 \chapter{Kết quả đánh giá}
 \section{Metrics và protocol}
 Lớp dương là Defective. TP/FP/FN/TN được xác định theo nhãn quan sát của
-holdout, không theo feedback demo. Các chỉ số ở ngưỡng 0,5:
+holdout, không theo feedback demo. Decision threshold được cố định ở 0,5:
 \[
 \mathrm{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},\quad
 \mathrm{Precision}=\frac{TP}{TP+FP},
@@ -68,10 +68,12 @@ không tạo thêm bằng chứng chất lượng độc lập với dataset.
 
 \section{Giới hạn của thực nghiệm}
 Dữ liệu thuộc một nguồn JM1; chưa đánh giá khả năng chuyển sang dự án khác.
-Loại nhãn mâu thuẫn và khử lặp trước chia tập giảm rò rỉ do vector lặp,
-nhưng cũng thay đổi quần thể so với dữ liệu gốc.
+Loại nhãn mâu thuẫn và khử lặp trước chia tập giảm data leakage do vector lặp,
+nhưng cũng thay đổi quần thể so với dữ liệu gốc. Bước lọc nhóm mâu
+thuẫn sử dụng nhãn của toàn bộ CSV trước split. Vì vậy, holdout phản
+ánh tập JM1 đã lọc, không phải các dòng dữ liệu gốc chưa qua bước này.
 
 Baseline dùng một lần chia train/test, chưa chọn model bằng
-cross-validation, chưa hiệu chỉnh xác suất hoặc tối ưu ngưỡng theo chi phí.
+cross-validation, probability calibration hoặc threshold tuning theo chi phí.
 
 \input{sections/06_curves}
