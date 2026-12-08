@@ -2,12 +2,12 @@
   "title": "Dự đoán lỗi phần mềm",
   "system": "ModuleScope",
   "group": "8",
-  "code_ref": "v1.2.4",
+  "code_ref": "v1.2.5",
   "advisor": "Assoc. Prof. Quan Thanh Tho",
   "month": 12,
   "year": 2026,
-  "drive_url": "",
-  "youtube_url": "",
+  "drive_url": "https://drive.google.com/drive/folders/1Ui00LTmFjbSYJhxXoisfVz1tmPVuhGf1?usp=drive_link",
+  "youtube_url": "https://youtu.be/N257sYPzjjY",
   "members": [
     {
       "name": "Nguyen Tran Phuoc",
