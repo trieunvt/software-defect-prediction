@@ -1,7 +1,7 @@
 \chapter{Cơ sở thuật toán}
-\section{Cây quyết định và Random Forest}
-Cây quyết định phân loại module bằng các điều kiện trên metrics.
-Độ hỗn tạp Gini tại một nút được tính như sau:
+\section{Decision tree và Random Forest}
+Decision tree phân loại module bằng các điều kiện trên metrics.
+Gini impurity đo mức độ pha trộn các lớp tại một nút:
 \[
 G=1-\sum_{k=0}^{1}p_k^2,
 \]
@@ -9,8 +9,8 @@ trong đó $p_k$ là tỷ lệ có trọng số của lớp $k$. Cây chọn ph�
 giảm Gini có trọng số của hai nút con.
 
 Random Forest huấn luyện nhiều cây trên các mẫu bootstrap, tức lấy mẫu
-có hoàn lại từ tập train. Mỗi lần tìm phép chia, cây xét một tập con đặc
-trưng ngẫu nhiên. scikit-learn lấy trung bình xác suất từ các cây:
+có hoàn lại từ tập train. Mỗi lần tìm phép chia, cây xét một tập con feature
+ngẫu nhiên. scikit-learn lấy trung bình xác suất từ các cây:
 \[
 \widehat p(y=1\mid x)=\frac{1}{T}\sum_{t=1}^{T}\widehat p_t(y=1\mid x),
 \qquad \widehat y=\mathbf{1}[\widehat p\geq0{,}5].
@@ -25,28 +25,28 @@ Cách kết hợp này được mô tả trong
 \toprule Tham số & Giá trị\\\midrule
 Số cây / độ sâu tối đa & 220 / 18\\
 Số mẫu tối thiểu tại lá & 2\\
-Tiêu chí chia / số đặc trưng xét & Gini / \Code{sqrt}\\
+Split criterion / số feature xét & Gini / \Code{sqrt}\\
 Bootstrap / số worker & Có / 1\\
 Trọng số lớp & \Code{balanced\_subsample}\\
-Seed / ngưỡng phân loại & 261 / 0,5\\
+Seed / decision threshold & 261 / 0,5\\
 \bottomrule
 \end{tabularx}
 \end{table}
 Trọng số lớp được tính lại trong từng mẫu bootstrap theo
 $w_k=N/(K N_k)$, với $K=2$. Hệ thống giữ đủ 21 metrics theo thứ tự CSV.
-Các tham số và ngưỡng được cố định cho lần đánh giá này.
+Các hyperparameters và threshold được cố định cho lần đánh giá này.
 
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
 box/.style={draw=Frame,fill=Pale,align=center,text width=3.2cm,minimum height=.85cm,font=\small},
 arr/.style={-{Latex[length=2mm]},draw=Diagram},node distance=.6cm and .7cm]
 \node[box] (data) {Tập train: 6.984 module};
-\node[box,below=of data] (sample) {Bootstrap và chọn ngẫu nhiên đặc trưng};
+\node[box,below=of data] (sample) {Bootstrap và chọn ngẫu nhiên feature};
 \node[box,below=of sample] (tree2) {Cây $t$\\Xác suất tại lá};
 \node[box,left=of tree2] (tree1) {Cây 1\\Xác suất tại lá};
 \node[box,right=of tree2] (tree3) {Cây 220\\Xác suất tại lá};
 \node[box,below=of tree2] (mean) {Trung bình 220 xác suất};
-\node[box,below=of mean] (decision) {So với ngưỡng 0,5\\Clean / Defective};
+\node[box,below=of mean] (decision) {So với threshold 0,5\\Clean / Defective};
 \draw[arr] (data) -- (sample);
 \draw[arr] (sample) -- (tree2);
 \draw[arr] (sample.west) -| (tree1.north);
@@ -60,24 +60,24 @@ arr/.style={-{Latex[length=2mm]},draw=Diagram},node distance=.6cm and .7cm]
 \end{figure}
 Độ sâu tối đa và số mẫu tối thiểu tại lá giới hạn mức chi tiết của cây.
 Trọng số lớp điều chỉnh đóng góp của mẫu khi huấn luyện; số cây quyết
-định số xác suất được lấy trung bình. Đầu ra của model chưa được hiệu
-chỉnh xác suất.
+định số xác suất được lấy trung bình. Model chưa áp dụng probability calibration; score chưa được kiểm tra
+về mức độ khớp với tần suất lỗi thực tế.
 
 \clearpage
-\section{Giải thích một dự đoán}
-Với module $x$, hệ thống thay riêng metric $j$ bằng trung vị tham chiếu
+\section{Local explanation}
+Local explanation cho biết score thay đổi thế nào khi thay một metric.
+Với module $x$, hệ thống thay riêng metric $j$ bằng reference median
 $m_j$ rồi tính:
 \[
 \Delta_j=\widehat p(x)-\widehat p(x_{j\leftarrow m_j}).
 \]
 UI hiển thị $100\Delta_j$ bằng điểm phần trăm (pp), kèm giá trị đầu vào
-và trung vị. Hiệu ứng dương nghĩa là đầu vào gốc cho xác suất cao hơn
-biến thể thay bằng trung vị. Các hiệu ứng không cộng lại được và không
+và reference median. Effect dương nghĩa là đầu vào gốc cho xác suất cao hơn
+biến thể thay bằng trung vị. Các effect không cộng lại được và không
 xác định nguyên nhân lỗi trong mã nguồn.
 
 \section{Permutation importance}
-Hệ thống đo mức giảm ROC-AUC khi xáo trộn từng metric trên tập tham
-chiếu phân tầng gồm 128 mẫu, lặp hai lần. UI hiển thị trung bình và
+Hệ thống đo mức giảm ROC-AUC khi xáo trộn từng metric trên reference sample gồm 128 mẫu, lấy bằng stratified sampling, lặp hai lần. UI hiển thị trung bình và
 độ biến thiên của kết quả. Các metrics tương quan có thể thay thế thông
 tin cho nhau khi một cột bị xáo trộn.
 
@@ -86,9 +86,10 @@ Biểu đồ này dùng để xem hành vi model; kết quả holdout được b
 ở chương 6. Phương pháp được đối chiếu với
 \href{https://scikit-learn.org/1.7/modules/permutation_importance.html}{tài liệu permutation importance}.
 
-\section{Theo dõi phân bố đầu vào}
+\section{Input drift và Population Stability Index}
 Mỗi metric có các khoảng từ phân vị của tập train, kèm khoảng ngoài miền.
-Hệ thống so tỷ lệ tham chiếu $r_b$ và tỷ lệ hiện tại $c_b$ bằng PSI:
+Population Stability Index (PSI) so tỷ lệ tham chiếu $r_b$ và tỷ lệ
+hiện tại $c_b$ trong từng bin:
 \[
 \mathrm{PSI}=\sum_b(c_b-r_b)\ln\frac{c_b}{r_b}.
 \]

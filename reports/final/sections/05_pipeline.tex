@@ -1,9 +1,9 @@
-\chapter{Quy trình huấn luyện và triển khai}
-\section{Làm sạch và chia dữ liệu}
+\chapter{Training và deployment}
+\section{Preprocessing và train/holdout split}
 Pipeline trong \Code{app/ml.py} kiểm tra schema, chuyển 21 metrics sang số,
 đổi nhãn thành 0/1, rồi loại các dòng không hữu hạn hoặc âm.
 Tiếp theo, mọi dòng trong nhóm có cùng đầu vào nhưng nhãn mâu thuẫn được loại;
-các vector còn lại được khử trùng lặp.
+các vector còn lại được xử lý bằng deduplication, giữ một dòng cho mỗi vector.
 \begin{table}[H]\centering\small
 \caption{Số dòng tại từng bước xử lý tuần tự.}\label{tab:cleaning}
 \begin{tabularx}{\linewidth}{Yrr}
@@ -18,12 +18,13 @@ Vector lặp còn lại & 1\,260 & \CleanRows\\
 Không có vector trùng xuất hiện ở cả train và holdout sau cách xử lý này.
 Kết quả đánh giá dùng tập đã làm sạch, không dùng toàn bộ CSV gốc.
 
-Tập được chia phân tầng 80/20, seed 261: \TrainRows{} mẫu train và
+Stratified split giữ tỷ lệ nhãn gần nhau giữa hai tập. Tỷ lệ chia là
+80/20, seed 261: \TrainRows{} mẫu train và
 \TestRows{} mẫu holdout. Model chỉ fit trên train. Không có bước chuẩn hóa,
 log1p hoặc tối ưu tham số trên holdout trong baseline này.
 EDA và biểu đồ theo nhãn được dùng để mô tả dữ liệu, không dùng chọn cấu hình.
 
-\section{Huấn luyện và xuất model}
+\section{Training và model artifact}
 DS Workspace chạy notebook hoặc \Code{scripts/reproduce\_results.py}.
 Artifact chứa estimator, đúng thứ tự 21 feature keys, schema, threshold,
 thông tin dataset, seed, metrics và phân bố tham chiếu từ train.
@@ -54,19 +55,19 @@ Kết quả retrain được xuất riêng theo model mới.
 \draw[arr] (active.east) -- (restore.west);
 \draw[arr] (restore.south) -- ++(0,-.45) -| (active.south);
 \end{tikzpicture}
-\caption{Vòng đời kiểm định, kích hoạt và rollback model.}\label{fig:deployment}
+\caption{Model lifecycle: validation, activation và rollback.}\label{fig:deployment}
 \end{figure}
 Upload \Code{.pkl} tối đa 50 MB tạo candidate chờ.
-Tiến trình riêng dùng restricted reader để kiểm tra schema, lớp 0/1,
+Tiến trình riêng dùng restricted reader cho model validation: kiểm tra schema, lớp 0/1,
 xác suất hữu hạn, tổng xác suất và các đầu vào batch/biên.
 Có 131 probes, ngân sách inference mặc định 2.000 ms;
 Linux áp giới hạn CPU 20 giây, wall time 40 giây và address space 2 GB.
 
 Candidate hợp lệ chưa thay active model. Khi người dùng xác nhận, hệ thống
-kiểm tra hash và expected version rồi cập nhật file/cache. Rollback kiểm định
+kiểm tra hash và expected version rồi cập nhật file/cache. Rollback validate lại
 archive trước khi phục hồi version. Dự đoán cũ vẫn liên kết với model ban đầu.
 
-Ứng dụng chỉ nhận pickle từ nguồn tin cậy. Bước kiểm định kiểm tra
+Ứng dụng chỉ nhận pickle từ nguồn tin cậy. Model validation kiểm tra
 khả năng chạy và schema; chất lượng dự đoán được đánh giá riêng.
 
 \section{Nội dung artifact và điều kiện tái lập}
@@ -91,7 +92,7 @@ Các package khoa học được cố định bằng constraints và lưu lại 
 \Code{environment.json}. Seed điều khiển split và nguồn ngẫu nhiên của
 Random Forest. Dữ liệu runtime tách khỏi mã nguồn và kết quả phân tích.
 
-\section{Feedback và lần huấn luyện tiếp theo}
+\section{Feedback và retraining}
 Export phản hồi chứa 21 metrics gốc, model version, nhãn dự đoán,
 Correct/Incorrect, nhãn quan sát và ghi chú. Khi retrain, CLI có thể gộp
 dữ liệu đã review, ưu tiên quan sát mới nhất khi đầu vào lặp rồi chia lại

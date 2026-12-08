@@ -14,7 +14,7 @@ CSV nhiều module. Ảnh UI được chụp lại trên một instance demo ri�
 EDA mô tả \RawRows{} dòng dữ liệu gốc, gồm 5 dòng có giá trị thiếu và nhiều
 vector lặp hoặc mang nhãn mâu thuẫn. Quy trình làm sạch cho \CleanRows{}
 vector nhất quán. Random Forest được fit trên \TrainRows{} mẫu và đánh giá
-trên \TestRows{} mẫu holdout, theo protocol phân tầng 80/20, seed 261.
+trên \TestRows{} mẫu holdout, theo stratified split 80/20, seed 261.
 Ở ngưỡng 0,5, accuracy đạt \Accuracy{}, precision \Precision{},
 recall \Recall{}, F1 \FOne{}, ROC-AUC \ROCAUC{} và AP \AP{}.
 

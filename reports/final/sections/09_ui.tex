@@ -89,9 +89,9 @@ cậy ở miền mới.
 \clearpage
 \section{Giải thích một dự đoán và ghi nhận thực tế}
 \Screen{.78}{.25\textheight}{local-effect-chart.png}{Sáu metric có ảnh hưởng giả định lớn nhất; đơn vị điểm phần trăm.}
-\Screen{.78}{.22\textheight}{local-effect-table.png}{Bảng đặt giá trị đầu vào, trung vị tham chiếu và hiệu ứng cạnh nhau.}
+\Screen{.78}{.22\textheight}{local-effect-table.png}{Bảng đặt giá trị đầu vào, reference median và hiệu ứng cạnh nhau.}
 Phần giải thích gắn với version của bản ghi. Mỗi hàng thay đúng một metric
-bằng trung vị tham chiếu và tính lại score. Thanh dương/âm diễn tả hướng
+bằng reference median và tính lại score. Thanh dương/âm diễn tả hướng
 thay đổi của model, không xác định nguyên nhân hay dòng code có lỗi.
 Sáu hàng là cách rút gọn hiển thị, không phải bước chọn feature khi train.
 
@@ -141,17 +141,17 @@ thay đổi phân bố có thể xảy ra mà chất lượng chưa giảm, ho�
 Dữ liệu demo trong ảnh chỉ thuộc một kỳ nên biểu đồ có một điểm.
 
 \clearpage
-\section{Model: kiểm định và quản lý vòng đời}
-\Screen{1}{.29\textheight}{candidates.png}{Danh sách candidate có trạng thái kiểm định, trước khi xác nhận kích hoạt.}
+\section{Model validation và model lifecycle}
+\Screen{1}{.29\textheight}{candidates.png}{Danh sách candidate có trạng thái validation, trước khi xác nhận kích hoạt.}
 \Screen{1}{.29\textheight}{global-importance.png}{Permutation importance trên tập tham chiếu cố định, kèm độ biến thiên hai lần lặp.}
 File lỗi bị rejected và không thay active. File hợp lệ chuyển validated,
 nhưng chỉ Activate candidate cùng xác nhận mới đổi model. Bản cũ được
-lưu trong Archived versions; Restore kiểm định lại artifact trước khi
+lưu trong Archived versions; Restore validate lại artifact trước khi
 đưa về active. Dự đoán cũ vẫn giữ version khi được tạo.
 
 Feature importance phục vụ Data Scientist xem hành vi tổng thể của model,
 khác giải thích một module. Tập tham chiếu 128 mẫu có thể giao với train;
-biểu đồ không được dùng làm benchmark holdout. Candidate qua kiểm định
+biểu đồ không được dùng làm benchmark holdout. Candidate qua validation
 mới chỉ đủ điều kiện tương thích, chưa được chứng minh tốt hơn baseline.
 
 \clearpage

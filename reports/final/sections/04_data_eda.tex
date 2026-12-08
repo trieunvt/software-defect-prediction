@@ -1,7 +1,8 @@
 \chapter{Dữ liệu và EDA}
 \section{Nguồn và cấu trúc}
 Dataset JM1 được tải từ Kaggle, kèm ghi chú
-nguồn NASA/PROMISE. Dữ liệu có \RawRows{} dòng, 21 metrics và nhãn nhị phân
+nguồn NASA/PROMISE. Mỗi module tương ứng một function trong hệ thống
+viết bằng C. Dữ liệu có \RawRows{} dòng, 21 metrics và nhãn nhị phân
 \Code{defects}. Nhãn True nghĩa là module có lỗi được ghi nhận.
 
 Bốn metrics đầu thuộc nhóm McCabe: \Code{loc}, \Code{v(g)}, \Code{ev(g)},
@@ -13,7 +14,9 @@ Chín cột còn lại là số dòng code/comment/blank, số toán tử/toán 
 Năm cột \Code{uniq\_Op}, \Code{uniq\_Opnd}, \Code{total\_Op},
 \Code{total\_Opnd}, \Code{branchCount} có ký tự \Code{?}.
 Sau chuyển số, mỗi cột có 5 giá trị thiếu nhưng cùng nằm trên 5 dòng;
-không cộng thành 25 dòng thiếu.
+không cộng thành 25 dòng thiếu. Ghi chú nguồn ghi không có missing
+và đảo số lượng hai lớp; báo cáo dùng số đếm trực tiếp từ CSV. Nhãn
+False có 8.779 dòng, True có 2.106 dòng.
 
 \begin{table}[H]\centering\small
 \caption{Chất lượng dữ liệu ở bước EDA trên dữ liệu gốc.}\label{tab:raw-quality}
@@ -62,7 +65,7 @@ Trung vị \Code{loc} tăng từ 20 lên 45, \Code{v(g)} từ 3 lên 6 và
 
 
 \clearpage
-\section{Thống kê và phân bố đặc trưng}
+\section{Thống kê và phân bố feature}
 \Figure{0.36\textheight}{representative_distributions.pdf}{Bốn metrics đại diện: giá trị gốc ở hàng trên và log1p ở hàng dưới.}
 Phần lớn metrics có đuôi phải dài; giá trị trung bình có thể bị kéo lên bởi
 một số module lớn. Đồ thị log1p giúp nhìn vùng có nhiều quan sát hơn.
@@ -82,7 +85,7 @@ Bảng đầy đủ cho 21 metrics được xuất thành CSV để đối chi�
 
 \clearpage
 \section{Khác biệt theo lớp và tương quan}
-\Figure{0.25\textheight}{class_boxplots.pdf}{Phân bố log1p theo lớp; điểm ngoại lệ được ẩn trên hình nhưng vẫn giữ trong dữ liệu.}
+\Figure{0.25\textheight}{class_boxplots.pdf}{Phân bố log1p theo lớp; outlier được ẩn trên hình nhưng vẫn giữ trong dữ liệu.}
 \Figure{.39\textheight}{spearman_selected.pdf}{Spearman của một nhóm metrics và nhãn defects.}\label{fig:correlation}
 Có \CorrelatedPairs{} cặp metrics với $|\rho|>0{,}9$. Trong đó,
 \Code{e}/\Code{t} và \Code{n}/\Code{v} có tương quan gần 1.

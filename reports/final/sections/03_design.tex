@@ -2,7 +2,7 @@
 \section{Kiến trúc tổng thể}
 Trình duyệt gửi HTTP request đến FastAPI. API kiểm tra phiên đăng nhập, vai trò
 và dữ liệu, sau đó gọi model đang nạp trong bộ nhớ. Dữ liệu nghiệp vụ được lưu
-bằng file cục bộ; DS Workspace huấn luyện model riêng với luồng web.
+bằng file cục bộ; DS Workspace chạy training tách khỏi luồng web.
 \begin{figure}[H]\centering
 \begin{tikzpicture}[
  box/.style={draw=Frame,fill=Pale,align=center,font=\small,text width=4cm,minimum height=1.05cm},
@@ -18,7 +18,7 @@ bằng file cục bộ; DS Workspace huấn luyện model riêng với luồng w
 \draw[arr] (api) -- (model);
 \draw[arr] (api) -- (store);
 \draw[arr] (api) -- (registry);
-\draw[arr] (ds) -- node[right,font=\footnotesize]{Upload, kiểm định} (registry);
+\draw[arr] (ds) -- node[right,font=\footnotesize]{Upload, validate} (registry);
 \draw[arr] (store.east) -- ++(.35,0) |- (ds.east);
 \end{tikzpicture}
 \caption{Các thành phần và luồng dữ liệu của ModuleScope.}\label{fig:architecture}
@@ -130,7 +130,7 @@ GET & \Code{/api/history} & User & Chỉ lịch sử cá nhân, có lọc và ph
 POST & \Code{/api/feedback} & User & Nhãn quan sát cho bản ghi của mình.\\
 GET & \Code{/api/performance} & Data Scientist & Metrics, timeline và phân bố theo bộ lọc.\\
 GET & \nolinkurl{/api/export/feedbacks.csv} & Data Scientist & Dataset đã review để phát triển offline.\\
-POST & \Code{/api/model/upload} & Data Scientist & Candidate và kết quả kiểm định.\\
+POST & \Code{/api/model/upload} & Data Scientist & Candidate và kết quả model validation.\\
 POST & Candidate activate / model rollback & Data Scientist & Đổi active sau xác nhận và kiểm tra version.\\
 GET/POST & \Code{/api/users} & Admin & Đọc/tạo tài khoản theo quyền.\\
 GET & \Code{/api/logs} & Admin & Nhật ký có bộ lọc.\\

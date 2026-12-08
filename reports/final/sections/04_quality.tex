@@ -14,7 +14,7 @@ này trong baseline thay vì gán nhãn bằng biểu quyết đa số.
 \caption{Quyết định sau kiểm tra chất lượng dữ liệu.}
 \begin{tabularx}{\linewidth}{P{3.4cm}YY}
 \toprule Vấn đề & Bằng chứng & Cách xử lý\\\midrule
-Thiếu giá trị số & 5 cột, cùng 5 dòng. & Loại dòng, không nội suy nhãn/metrics.\\
+Thiếu giá trị số & 5 cột, cùng 5 dòng. & Loại dòng, không impute nhãn/metrics.\\
 Đầu vào mâu thuẫn & 88 nhóm, 889 dòng sau lọc hợp lệ. & Loại cả nhóm trước chia tập.\\
 Vector lặp còn lại & 1.260 dòng sau hai bước trên. & Giữ một quan sát cho mỗi vector.\\
 Đuôi phân bố dài & Mean lớn hơn median ở nhiều metrics. & Giữ giá trị hợp lệ; log1p chỉ để vẽ.\\

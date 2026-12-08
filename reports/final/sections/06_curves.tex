@@ -16,8 +16,8 @@ Hai đường cong dùng chung model và tập dữ liệu với Bảng~\ref{tab
 Ngưỡng phân loại được giữ ở 0,5 trong cả đánh giá và phục vụ.
 
 \clearpage
-\section{Ma trận nhầm lẫn và các lỗi thực tế}
-\Figure{.29\textheight}{confusion_matrix.pdf}{Ma trận theo số lượng và chuẩn hóa trong từng lớp thực tế.}\label{fig:confusion-plot}
+\section{Confusion matrix và các loại lỗi}
+\Figure{.29\textheight}{confusion_matrix.pdf}{Confusion matrix theo số lượng và tỷ lệ trong từng lớp thực tế.}\label{fig:confusion-plot}
 Trong 1.364 mẫu Clean, model giữ đúng 1.249 mẫu và cảnh báo nhầm 115 mẫu.
 Trong 383 mẫu Defective, model tìm được 112 mẫu và bỏ sót 271 mẫu.
 Hình chuẩn hóa cho thấy khả năng nhận đúng hai lớp khác nhau đáng kể
@@ -37,7 +37,7 @@ ngưỡng nên tạo cảnh báo nhầm.
 Mỗi histogram được chuẩn hóa trong lớp của nó để đọc hình dạng;
 diện tích hai lớp trên hình không thể dùng suy ra tỷ lệ nhãn.
 Số lượng phải đọc ở bảng hoặc confusion matrix. Score cũng không được
-hiểu như xác suất thực tế đã hiệu chuẩn.
+hiểu như xác suất đã qua probability calibration.
 
 \section{Khả năng tái tạo và diễn giải}
 Script dựng hình chấm lại model trên split đã ghi, đối chiếu từng metric
