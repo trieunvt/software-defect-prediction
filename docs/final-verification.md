@@ -28,6 +28,20 @@ Bản PDF có 52 trang; manual có 4 trang. Chữ và link màu đen; logo, ản
 
 Ghi chú JM1 có mô tả missing và số lượng hai lớp không khớp CSV. Báo cáo dùng số đếm từ CSV và nêu rõ khác biệt này. Kết quả holdout áp dụng cho tập đã lọc; bước loại nhóm nhãn mâu thuẫn dùng nhãn trước split, nên không đại diện cho toàn bộ dữ liệu gốc chưa lọc.
 
+## Audit reproduction manual
+
+Manual giữ 4 trang, đủ các bước từ source export đến outputs và kiểm tra web. Các thuật ngữ environment, preprocessing, training, holdout, threshold, model validation, feedback và retraining được giữ bằng tiếng Anh.
+
+| Nội dung kiểm tra | Kết quả |
+|---|---|
+| Source export không kèm runtime, model và analysis outputs | Chạy được EDA, notebook counts 1-9, training baseline, 16 report figures và tạo đủ demo assets |
+| Build từ outputs vừa tạo | Xuất được report/manual; audit bằng Docker qua mount /submission đạt |
+| Feedback retraining | Preview CSV lỗi/đúng, tạo 32 predictions, lưu 5 reviews đúng nhãn JM1, export feedback rồi train bằng CLI; bundle mới có feedback_rows=5, active model giữ nguyên |
+| Tính ngắn gọn và bố cục | 4 trang, không giảm cỡ chữ body; code blocks liền trang, không có overfull box |
+| Demo cuối kỳ | Video_Demo_Outline.md có thứ tự thao tác ba roles, kết quả cần thấy và điều kiện 5 reviews/30 inputs cho monitoring |
+
+Builder xuất thêm Video_Demo_Outline.md từ source docs/final-video-outline.md. Video thật, URL và quyền truy cập vẫn do thành viên hoàn tất trước khi nộp.
+
 ## Trước khi nộp
 
 1. Chuẩn bị ba mục **Dataset**, **Code**, **Manuals** trên Drive. Dùng source của release tương ứng với `code_ref` trong cấu hình.
