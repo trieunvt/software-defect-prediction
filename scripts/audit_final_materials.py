@@ -28,13 +28,17 @@ def normalized(text):
     return " ".join(unicodedata.normalize("NFC", text).split())
 
 
-def audit(submission, output, round_name, source_notebook=None, config_path=None):
+def audit(submission, output, round_name, source_notebook=None, config_path=None, require_links=False):
     checks = []
 
     def check(name, condition, details=None):
         checks.append({"check": name, "passed": bool(condition), "details": details})
 
     config = json.loads((config_path or ROOT / "reports/final/submission-config.json").read_text())
+    requirements = submission / "final_project_requirements.txt"
+    reference = ROOT / "docs/project-final-requirements.txt"
+    if requirements.exists():
+        check("Teacher requirements match the versioned reference", sha(requirements) == sha(reference))
     notebook = json.loads((ROOT / "notebooks/jm1_eda.ipynb").read_text())
     eda = json.loads((ROOT / "analysis/outputs/summary.json").read_text())
     metadata = json.loads((ROOT / "notebooks/experiment-results/evaluation.json").read_text())
@@ -46,12 +50,13 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     check("Report is readable and manual is concise", len(report.pages) >= 25 and 2 <= len(manuals.pages) <= 6,
           {"report_pages": len(report.pages), "manuals_pages": len(manuals.pages)})
     for title in ["Phạm vi", "Cơ sở thuật toán", "Thiết kế hệ thống", "Dữ liệu và EDA",
-                  "Quy trình huấn luyện", "Kết quả đánh giá", "Giới hạn"]:
+                  "Training và deployment", "Kết quả đánh giá", "Giới hạn"]:
         check("Report includes " + title, normalized(title) in report_text)
     body_pages = [normalized(p.extract_text()) for p in report.pages[1:]]
     for key, marker in [("drive_url", "LINK_DRIVE"), ("youtube_url", "LINK_YOUTUBE")]:
         check(marker + " absent from cover", marker not in cover)
         if not config[key]:
+            check(marker + " retained in the manual", marker in manuals_text)
             check(marker + " appears in every non-cover header", all(marker in t for t in body_pages))
             positions = []
             for page in report.pages[1:]:
@@ -66,6 +71,20 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
             check(key + " linked on every non-cover page", all(
                 config[key] in [str(a.get_object().get("/A", {}).get("/URI", ""))
                                 for a in p.get("/Annots", [])] for p in report.pages[1:]))
+            with pymupdf.open(submission / "Final_Report.pdf") as document:
+                check(key + " is absent from cover links", not any(
+                    link.get("uri") == config[key] for link in document[0].get_links()))
+                check(key + " clickable in the physical header on every non-cover page", all(
+                    any(link.get("uri") == config[key] and link["from"].y1 <= 100
+                        for link in page.get_links()) for page in list(document)[1:]))
+            with pymupdf.open(submission / "Reproduction_Manual.pdf") as manual:
+                check(key + " retained as a clickable manual link", any(
+                    link.get("uri") == config[key] for page in manual for link in page.get_links()))
+            check(key + " retained in manual Markdown", config[key] in
+                  (submission / "Reproduction_Manual.md").read_text())
+    if require_links:
+        for key in ["drive_url", "youtube_url"]:
+            check(key + " supplied for submission", bool(config[key].strip()))
     approved = normalized(PdfReader(ROOT / "docs/project_specs_group8.pdf").pages[0].extract_text())
     check("Approved cover text retained", all(word in cover for word in approved.split()))
     check("Approved cover month retained", "OCTOBER 2026" in cover)
@@ -117,6 +136,19 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
                       bool(sizes) and all(11.5 <= size <= 12.5 for size in sizes), sizes)
     for term in ["-backed", "-based", "As an AI", "ChatGPT", "TODO", "TBD"]:
         check("No draft wording: " + term, term not in report_text and term not in manuals_text)
+    required_content = {
+        "Stakeholders and benefits": ["User", "Data Scientist", "Admin", "Lợi ích"],
+        "Algorithm theory": ["Gini impurity", "bootstrap", "balanced_subsample", "Permutation importance", "PSI"],
+        "System design": ["FastAPI", "Session", "Model registry", "API", "PBKDF2"],
+        "Dataset and preprocessing": ["JM1", "NASA/PROMISE", "Preprocessing", "deduplication", "Stratified split"],
+        "Training and deployment": ["predict_proba", "model artifact", "model validation", "Activate candidate", "Rollback"],
+        "Evaluation": ["Accuracy", "Precision", "Recall", "F1", "ROC-AUC", "Average Precision", "Confusion matrix"],
+    }
+    for requirement, terms in required_content.items():
+        missing = [term for term in terms if normalized(term).casefold() not in report_text.casefold()]
+        check("Teacher requirement: " + requirement, not missing, {"missing_terms": missing})
+    for term in ["Local explanation", "decision threshold", "probability calibration", "class imbalance"]:
+        check("Technical terminology: " + term, term.casefold() in report_text.casefold())
 
     raw = pd.read_csv(ROOT / "data/downloads/jm1.csv")
     feature_names = list(raw.columns[:-1])
@@ -153,6 +185,14 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     probability = bundle["model"].predict_proba(test[feature_names].to_numpy(dtype=float))[:, 1]
     predicted = (probability >= bundle["threshold"]).astype(int)
     actual = test.defects.to_numpy(dtype=int)
+    parameters = bundle["model"].get_params()
+    expected_parameters = {"n_estimators": 220, "max_depth": 18, "min_samples_leaf": 2,
+                           "class_weight": "balanced_subsample", "random_state": 261, "n_jobs": 1,
+                           "criterion": "gini", "max_features": "sqrt", "bootstrap": True}
+    check("Recorded Random Forest matches report configuration", all(
+        parameters[k] == v for k, v in expected_parameters.items()), expected_parameters)
+    check("Baseline protocol and threshold", bundle["threshold"] == .5 and
+          metadata["evaluation"]["feedback_rows"] == 0 and metadata["evaluation"]["seed"] == 261)
     independently_scored = {
         "accuracy": accuracy_score(actual, predicted),
         "precision": precision_score(actual, predicted, zero_division=0),
@@ -163,10 +203,17 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     }
     for metric, value in independently_scored.items():
         check("Independent scoring: " + metric, abs(value-metadata["evaluation"][metric]) < 1e-12, value)
+        formatted = f"{100*value:.2f}".replace(".", ",") + "%"
+        check("PDF reports the scored value: " + metric,
+              formatted in report_text.replace(" ", "") and formatted in manuals_text.replace(" ", ""),
+              formatted)
     check("Independent confusion matrix", confusion_matrix(actual, predicted).tolist() ==
           metadata["evaluation"]["confusion_matrix"] == [[1249, 115], [271, 112]])
     provenance = json.loads((ROOT / "analysis/outputs/report/provenance.json").read_text())
     check("Charts retain the report color palette", provenance.get("palette") == "blue-orange-green")
+    check("All 16 chart artifacts exist", len(provenance["figures"]) == 16 and all(
+        (ROOT / "analysis/outputs/report" / (name + suffix)).is_file()
+        for name in provenance["figures"] for suffix in [".pdf", ".png"]))
     check("Figures use the recorded baseline", provenance["baseline_sha256"] ==
           sha(ROOT / "notebooks/experiment-results/jm1-candidate.pkl"))
     check("Figure metrics match evaluation", all(abs(provenance["metrics"][k]-v)<1e-12
@@ -183,11 +230,27 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
         check("Original EDA provenance hash", sha(source_notebook) == notebook["metadata"]["source_eda"]["sha256"])
     check("Manual covers reproduction and screenshots", all(term in manuals_text for term in
           ["reproduce_report_figures.py", "capture_final_report.py", "build_final_materials.py"]))
+    pending = []
+    for key, label in [("drive_url", "Drive"), ("youtube_url", "YouTube")]:
+        if not config[key].strip():
+            pending.append("Replace the " + label + " header template with the final URL and rebuild.")
+    pending.extend([
+        "Verify that Drive contains Dataset, Code and Manuals, and all files open without requesting access.",
+        "Verify that the YouTube video is accessible and demonstrates the program's key features.",
+    ])
     receipt = {"round": round_name, "checked_at": datetime.now(timezone.utc).isoformat(),
-               "passed": all(c["passed"] for c in checks), "checks": checks}
+               "passed": all(c["passed"] for c in checks), "checks": checks,
+               "document_sha256": {name: sha(submission / name) for name in
+                                   ["Final_Report.pdf", "Reproduction_Manual.pdf"]},
+               "requirements_sha256": sha(requirements if requirements.exists() else reference),
+               "submission_readiness": {"status": "pending_external_verification",
+                                        "pending": pending}}
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n")
     print(f"{sum(c['passed'] for c in checks)}/{len(checks)} checks passed; receipt: {output}")
+    print("Submission access remains unverified: check Drive contents/permissions and the YouTube demonstration separately.")
+    if not all(config[key].strip() for key in ["drive_url", "youtube_url"]):
+        print("Final header URLs are still missing; template checks do not mean the submission is ready.")
     for item in checks:
         if not item["passed"]:
             print("FAILED:", item["check"], item["details"])
@@ -201,6 +264,8 @@ if __name__ == "__main__":
     parser.add_argument("--round", default="materials")
     parser.add_argument("--source-notebook", type=Path)
     parser.add_argument("--config", type=Path)
+    parser.add_argument("--require-links", action="store_true",
+                        help="Fail when either final header URL is missing; external access still requires verification.")
     args = parser.parse_args()
     sys.exit(0 if audit(args.submission.resolve(), args.output.resolve(), args.round,
-                       args.source_notebook, args.config) else 1)
+                       args.source_notebook, args.config, args.require_links) else 1)

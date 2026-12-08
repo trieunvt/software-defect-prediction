@@ -1,7 +1,7 @@
 \chapter{Nhận xét và các cải tiến}
 \section{Nhận xét đối với bản mockups}
 Review ghi nhận ba điểm mạnh: luồng làm việc khép kín cho Data Scientist;
-các chỉ số phù hợp dữ liệu lệch lớp; và thông tin phiên bản đi cùng dự
+các metrics phù hợp với class imbalance; và thông tin phiên bản đi cùng dự
 đoán. Bốn điểm yếu tập trung vào khả năng giải thích, rủi ro thay model,
 theo dõi theo thời gian và thao tác nhập 21 metrics.
 
@@ -17,7 +17,7 @@ Chỉ có nhãn/score, khó hiểu đóng góp của metrics. &
 Giải thích từng dự đoán và permutation importance theo model. &
 Mở record để thấy Input/Reference/Effect; DS xem biểu đồ theo version.\\
 Upload thay active ngay, thiếu kiểm tra và rollback. &
-Kiểm định riêng, candidate chờ, Activate/Restore có xác nhận. &
+Model validation riêng, candidate chờ, Activate/Restore có xác nhận. &
 File lỗi giữ A; file đúng vẫn giữ A; sau xác nhận chuyển B và phục hồi A.\\
 Thiếu timeline và data drift. &
 Week/Month, lọc version/ngày, coverage, sample queue và PSI. &
@@ -46,7 +46,7 @@ box/.style={draw=Frame,fill=Pale,align=center,text width=2.6cm,minimum height=.8
 \node[box,right=of upload] (validate) {Validate\\hoặc Reject};
 \node[box,right=of validate] (candidate) {Candidate\\active giữ A};
 \node[box,right=of candidate] (activate) {Xác nhận\\active thành B};
-\node[box,below=.65cm of candidate] (restore) {Restore A\\kiểm định lại};
+\node[box,below=.65cm of candidate] (restore) {Restore A\\validate lại};
 \draw[arr] (upload) -- (validate);
 \draw[arr] (validate) -- (candidate);
 \draw[arr] (candidate) -- (activate);

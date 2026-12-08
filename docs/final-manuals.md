@@ -27,7 +27,7 @@ Kiểm tra bằng `sha256sum` trên Ubuntu hoặc `shasum -a 256` trên macOS. K
 
 Để xuất PDF, cài Pandoc và TeX Live/MacTeX có pdfLaTeX, latexmk, VnTeX, TikZ và pdfpages. PyMuPDF được cài cùng requirements để dàn lại thông tin sinh viên trên trang bìa.
 
-## 2. Chạy EDA, huấn luyện và vẽ biểu đồ
+## 2. Chạy EDA, training và vẽ biểu đồ
 
 ```bash
 .venv/bin/python scripts/reproduce_eda.py
@@ -58,7 +58,7 @@ Số liệu cần khớp:
 | Recall / F1 | 29,24% / 36,72% |
 | ROC-AUC / Average Precision | 71,54% / 42,46% |
 
-Confusion matrix theo thứ tự Clean/Defective là `[[1249,115],[271,112]]`. Model dùng 220 cây, depth 18, leaf tối thiểu 2 và ngưỡng 0,5. Log1p chỉ để vẽ. Timestamp train có thể khác giữa hai lần chạy.
+Confusion matrix theo thứ tự Clean/Defective là `[[1249,115],[271,112]]`. Random Forest dùng n_estimators=220, max_depth=18, min_samples_leaf=2 và decision threshold 0,5. Log1p chỉ để vẽ. Timestamp train có thể khác giữa hai lần chạy.
 
 Nếu không có Python 3.11, dùng Docker thay cho bốn lệnh trên:
 
@@ -105,7 +105,7 @@ python3 -m venv .venv-docs
 
 Sửa `drive_url` và `youtube_url` trong `reports/final/submission-config.json` rồi chạy lại lệnh build. Để chuỗi rỗng nếu chưa có URL. Hai link nằm trong header các trang sau bìa; email/Zalo lấy từ cùng file cấu hình. Bố cục bìa gốc được giữ, khối sinh viên được dàn nhiều dòng ở cỡ chữ 12.
 
-Thành viên tự chuẩn bị Dataset, Code, Manuals và video. Kiểm tra quyền truy cập bằng cửa sổ riêng tư; cập nhật manual trên Drive sau lần build cuối.
+Drive phải có Dataset, Code và Manuals. Mở link bằng cửa sổ riêng tư để kiểm tra không bị yêu cầu cấp quyền; xem video YouTube để kiểm tra các chức năng chính. Cập nhật manual trên Drive sau lần build cuối. Chạy lại audit với `--require-links` để phát hiện URL còn thiếu; audit local không xác nhận được quyền truy cập Drive hoặc nội dung video.
 
 ## 4. Chạy ứng dụng và kiểm tra trên web
 
