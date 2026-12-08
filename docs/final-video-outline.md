@@ -1,5 +1,9 @@
 # Dàn ý video demo ModuleScope
 
+Drive: [Dataset / Code / Manuals](https://drive.google.com/drive/folders/1Ui00LTmFjbSYJhxXoisfVz1tmPVuhGf1?usp=drive_link) | YouTube: [Video demo](https://youtu.be/N257sYPzjjY)
+
+File video local: `final_project_demo.mp4`.
+
 Mục tiêu theo yêu cầu giáo viên: **trình diễn các chức năng chính của chương trình đang chạy**. Thời lượng đề xuất 9-11 phút; yêu cầu không quy định số phút. Dùng phần lời dẫn dưới đây như gợi ý, nói theo thao tác thực tế trên màn hình.
 
 ## 1. Chuẩn bị trước khi quay
@@ -22,15 +26,15 @@ SDP_MODEL_DIR="$DEMO_WORKSPACE/models" ./start.sh --demo
 
 Mở <http://127.0.0.1:8000>. Nếu cổng bận, thêm `--port 8001` và dùng URL tương ứng. Mỗi lần tạo workspace mới, số liệu bắt đầu lại từ đầu. Giữ server chạy suốt buổi quay.
 
-| Role | Email | Password demo |
-|---|---|---|
-| User | user@modulescope.local | ModuleScope-user-2026 |
+| Role           | Email                       | Password demo              |
+| -------------- | --------------------------- | -------------------------- |
+| User           | user@modulescope.local      | ModuleScope-user-2026      |
 | Data Scientist | scientist@modulescope.local | ModuleScope-scientist-2026 |
-| Admin | admin@modulescope.local | ModuleScope-admin-2026 |
+| Admin          | admin@modulescope.local     | ModuleScope-admin-2026     |
 
 Chuẩn bị thêm:
 
-- Mở `Final_Report.pdf` ở phần evaluation, `Reproduction_Manual.pdf` và `notebooks/experiment-results/evaluation.json`. Nếu chưa có evaluation.json, chạy bước reproduce trong manual trước.
+- Mở `final_project_report.pdf` ở phần evaluation, `final_project_reproduction_manual.pdf` và `notebooks/experiment-results/evaluation.json`. Nếu chưa có evaluation.json, chạy bước reproduce trong manual trước.
 - Phóng trình duyệt vừa đủ để đọc được form, biểu đồ và version. Logout rồi Sign in khi đổi role; các tab cùng browser profile dùng chung session.
 - Quay thử âm thanh. Trong video chỉ dùng tài khoản demo và workspace riêng.
 - Không chạy batch/review trước trên workspace sẽ quay: làm theo thứ tự dưới đây để Performance có dữ liệu thật phát sinh trong demo.
@@ -142,19 +146,19 @@ Kết thúc sau khi chỉ rõ vị trí manual và các outputs. Không cần đ
 
 ## 3. Nếu chưa thấy kết quả mong đợi
 
-| Hiện tượng | Xử lý trước khi quay tiếp |
-|---|---|
+| Hiện tượng            | Xử lý trước khi quay tiếp                                                |
+| --------------------- | ------------------------------------------------------------------------ |
 | Demo login không đúng | Kiểm tra server đang dùng workspace mới; workspace cũ giữ credentials cũ |
-| Run CSV chưa chạy | File valid, 0 invalid; tích xác nhận sau Preview |
-| F1 chart trống | Đủ 5 records đã Save feedback, cùng kỳ/version; kiểm tra From/To UTC |
-| PSI chưa tính | Đủ 30 inputs ở version A; chạy batch trước khi đổi model |
-| Version không chuyển | Validation xong chưa đủ; cần Activate và xác nhận |
-| Candidate load lỗi | Tạo lại bằng prepare_demo_assets.py, dùng scikit-learn 1.7.2 |
+| Run CSV chưa chạy     | File valid, 0 invalid; tích xác nhận sau Preview                         |
+| F1 chart trống        | Đủ 5 records đã Save feedback, cùng kỳ/version; kiểm tra From/To UTC     |
+| PSI chưa tính         | Đủ 30 inputs ở version A; chạy batch trước khi đổi model                 |
+| Version không chuyển  | Validation xong chưa đủ; cần Activate và xác nhận                        |
+| Candidate load lỗi    | Tạo lại bằng prepare_demo_assets.py, dùng scikit-learn 1.7.2             |
 
 ## 4. Sau khi quay
 
 1. Xem lại video: chữ đọc được, có âm thanh, thấy thao tác trên chương trình thực tế và đủ ba roles.
 2. Upload lên **YouTube**, kiểm tra xem được bằng cửa sổ riêng tư. Theo yêu cầu này, link video trong header là YouTube.
 3. Chuẩn bị Drive với **Dataset, Code, Manuals**, kiểm tra quyền tải từng mục.
-4. Điền `drive_url`, `youtube_url` trong `reports/final/submission-config.json`, build lại report/manual và chạy audit với `--require-links`.
+4. Kiểm tra hai URL đã điền trong `reports/final/submission-config.json`, build lại report/manual vào `submission` và chạy audit với `--require-links`.
 5. Mở hai link từ header PDF, kiểm tra lần cuối; cập nhật manual mới lên Drive.
