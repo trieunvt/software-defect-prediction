@@ -43,8 +43,8 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     notebook = json.loads((ROOT / "notebooks/jm1_eda.ipynb").read_text())
     eda = json.loads((ROOT / "analysis/outputs/summary.json").read_text())
     metadata = json.loads((ROOT / "notebooks/experiment-results/evaluation.json").read_text())
-    report = PdfReader(submission / "Final_Report.pdf")
-    manuals = PdfReader(submission / "Reproduction_Manual.pdf")
+    report = PdfReader(submission / "final_project_report.pdf")
+    manuals = PdfReader(submission / "final_project_reproduction_manual.pdf")
     report_text = normalized(" ".join(p.extract_text() for p in report.pages))
     manuals_text = normalized(" ".join(p.extract_text() for p in manuals.pages))
     cover = normalized(report.pages[0].extract_text())
@@ -72,17 +72,17 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
             check(key + " linked on every non-cover page", all(
                 config[key] in [str(a.get_object().get("/A", {}).get("/URI", ""))
                                 for a in p.get("/Annots", [])] for p in report.pages[1:]))
-            with pymupdf.open(submission / "Final_Report.pdf") as document:
+            with pymupdf.open(submission / "final_project_report.pdf") as document:
                 check(key + " is absent from cover links", not any(
                     link.get("uri") == config[key] for link in document[0].get_links()))
                 check(key + " clickable in the physical header on every non-cover page", all(
                     any(link.get("uri") == config[key] and link["from"].y1 <= 100
                         for link in page.get_links()) for page in list(document)[1:]))
-            with pymupdf.open(submission / "Reproduction_Manual.pdf") as manual:
+            with pymupdf.open(submission / "final_project_reproduction_manual.pdf") as manual:
                 check(key + " retained as a clickable manual link", any(
                     link.get("uri") == config[key] for page in manual for link in page.get_links()))
             check(key + " retained in manual Markdown", config[key] in
-                  (submission / "Reproduction_Manual.md").read_text())
+                  (submission / "final_project_reproduction_manual.md").read_text())
     if require_links:
         for key in ["drive_url", "youtube_url"]:
             check(key + " supplied for submission", bool(config[key].strip()))
@@ -98,7 +98,7 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
             check(member["student_id"] + ": " + field,
                   value in "".join(cover.split()) and value in "".join(manuals_text.split()))
     check("Zalo label", "Zalo" in cover and "Zalo" in manuals_text)
-    for filename in ["Final_Report.pdf", "Reproduction_Manual.pdf"]:
+    for filename in ["final_project_report.pdf", "final_project_reproduction_manual.pdf"]:
         with pymupdf.open(submission / filename) as document:
             max_chroma = 0
             page_chroma = []
@@ -123,7 +123,7 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
             colored_text = [s["text"] for s in document_spans if s["color"] != 0]
             check(filename + ": document text is black", bool(document_spans) and not colored_text,
                   {"text_spans": len(document_spans), "colored_text": colored_text})
-            if filename == "Final_Report.pdf":
+            if filename == "final_project_report.pdf":
                 check("Cover logo and report illustrations retain color",
                       page_chroma[0] > 20 and sum(c > 20 for c in page_chroma[1:]) >= 15
                       and 3 in image_spaces,
@@ -241,7 +241,7 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
         "submission verification": ["--require-links", "Dataset,Code,Manuals"],
     }.items():
         check("Manual covers " + topic, all(term in compact_manual for term in terms), terms)
-    rendered_manual = (submission / "Reproduction_Manual.md").read_text()
+    rendered_manual = (submission / "final_project_reproduction_manual.md").read_text()
     check("Manual templates resolved", "{{" not in rendered_manual and config["code_ref"] in rendered_manual)
     page_commands = ["".join(page.extract_text().split()) for page in manuals.pages]
     blocks = re.findall(r"```(?:bash|text)?\n(.*?)\n```", rendered_manual, flags=re.S)
@@ -252,7 +252,7 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
             split_blocks.append(index)
     check("Manual command blocks remain on one page", bool(blocks) and not split_blocks,
           {"blocks": len(blocks), "split_or_missing": split_blocks})
-    outline = submission / "Video_Demo_Outline.md"
+    outline = submission / "final_project_demo_outline.md"
     check("Video outline matches versioned source", outline.is_file() and
           sha(outline) == sha(ROOT / "docs/final-video-outline.md"))
     pending = []
@@ -266,7 +266,7 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     receipt = {"round": round_name, "checked_at": datetime.now(timezone.utc).isoformat(),
                "passed": all(c["passed"] for c in checks), "checks": checks,
                "document_sha256": {name: sha(submission / name) for name in
-                                   ["Final_Report.pdf", "Reproduction_Manual.pdf", "Video_Demo_Outline.md"]
+                                   ["final_project_report.pdf", "final_project_reproduction_manual.pdf", "final_project_demo_outline.md"]
                                    if (submission / name).is_file()},
                "requirements_sha256": sha(requirements if requirements.exists() else reference),
                "submission_readiness": {"status": "pending_external_verification",

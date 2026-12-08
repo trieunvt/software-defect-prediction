@@ -1,18 +1,20 @@
 You are required to submit the final report detailing the following:
 
 Identification of stakeholders involved in the project and the potential benefits they can derive from it.
-Theory of the algorithms used
+Theory of the algorithms used.
 System design.
 Description of the dataset used and preprocessing steps.
-Details of AI pipeline for data training and deployment
+Details of AI pipeline for data training and deployment.
 Evaluation results with clear metrics provided.
+
 Additionally, the report's header should contain two links as follows:
 
 - Link 1 leading to the group's shared drive (ensure proper permissions are set). The shared drive should include:
 
-Dataset
-Code
-Manuals to reproduce your work
+Dataset.
+Code.
+Manuals to reproduce your work.
+
 - Link 2 directing to a YouTube video demonstrating the program's key features.
 
 The students contacts (email, Zalo) should be included in the report.

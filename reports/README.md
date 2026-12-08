@@ -9,12 +9,12 @@ The approved specification supplies the original cover. The student block is typ
 After reproducing EDA and baseline outputs, run from the repository root:
 
 ```bash
-.venv/bin/python scripts/build_final_materials.py --output ../final-project-submission
+.venv/bin/python scripts/build_final_materials.py --output ../submission
 ```
 
-Before building, run `scripts/reproduce_report_figures.py` to create vector charts from the recorded baseline. The build requires Pandoc, pdfLaTeX, latexmk, VnTeX, TikZ and PyMuPDF (included in requirements-analysis.txt). It writes `Final_Report.pdf`, `Reproduction_Manual.pdf`, `Reproduction_Manual.md` and `Video_Demo_Outline.md`. It does not package datasets, models, ZIPs or audit materials. See [reproduction manual](../docs/final-manuals.md) for the complete workflow.
+Before building, run `scripts/reproduce_report_figures.py` to create vector charts from the recorded baseline. The build requires Pandoc, pdfLaTeX, latexmk, VnTeX, TikZ and PyMuPDF (included in requirements-analysis.txt). It writes `final_project_report.pdf`, `final_project_reproduction_manual.pdf`, `final_project_reproduction_manual.md` and `final_project_demo_outline.md`. It does not package datasets, models, ZIPs or audit materials. See [reproduction manual](../docs/final-manuals.md) for the complete workflow.
 
-The release PDFs are `outputs/final-report.pdf` and `outputs/final-manuals.pdf`; all build intermediates stay outside Git.
+The release PDFs are `outputs/final_project_report.pdf` and `outputs/final_project_reproduction_manual.pdf`; all build intermediates stay outside Git.
 
 ## UI progress report
 

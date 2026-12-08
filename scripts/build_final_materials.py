@@ -131,7 +131,7 @@ def build(output, config_path):
     prepare_cover()
     latex(REPORT / "main.tex")
     output.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(REPORT / "main.pdf", output / "Final_Report.pdf")
+    shutil.copy2(REPORT / "main.pdf", output / "final_project_report.pdf")
 
     manuals = output
     content = (ROOT / "docs/final-manuals.md").read_text()
@@ -151,7 +151,7 @@ def build(output, config_path):
                                   ("[LINK_DRIVE]" if field == "drive_url" else "[LINK_YOUTUBE]"))
     content = content.replace("{{DATASET_SHA256}}", eda["dataset_sha256"])
     content = content.replace("{{CODE_REF}}", config["code_ref"])
-    manual_md = manuals / "Reproduction_Manual.md"
+    manual_md = manuals / "final_project_reproduction_manual.md"
     manual_md.write_text(content)
     body = generated / "manual-body.tex"
     subprocess.run(["pandoc", "--from=markdown", "--to=latex", "--no-highlight",
@@ -183,16 +183,16 @@ def build(output, config_path):
 """
     (generated / "manual.tex").write_text(manual_tex)
     latex(generated / "manual.tex")
-    shutil.copy2(generated / "manual.pdf", manuals / "Reproduction_Manual.pdf")
-    shutil.copy2(ROOT / "docs/final-video-outline.md", output / "Video_Demo_Outline.md")
+    shutil.copy2(generated / "manual.pdf", manuals / "final_project_reproduction_manual.pdf")
+    shutil.copy2(ROOT / "docs/final-video-outline.md", output / "final_project_demo_outline.md")
 
-    print("Built:", output / "Final_Report.pdf", "and", manuals / "Reproduction_Manual.pdf")
+    print("Built:", output / "final_project_report.pdf", "and", manuals / "final_project_reproduction_manual.pdf")
     print("Wrote the report, manual and video outline; other submission materials are prepared separately.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=ROOT.parent / "final-project-submission")
+    parser.add_argument("--output", type=Path, default=ROOT.parent / "submission")
     parser.add_argument("--config", type=Path, default=REPORT / "submission-config.json")
     args = parser.parse_args()
     build(args.output.resolve(), args.config.resolve())
