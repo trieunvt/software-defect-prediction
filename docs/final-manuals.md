@@ -4,30 +4,33 @@ Phiên bản: **{{CODE_REF}}**
 
 {{MEMBERS}}
 
-Drive: {{DRIVE_LINK}}
+Drive: {{DRIVE_LINK}} | YouTube: {{YOUTUBE_LINK}}
 
-YouTube: {{YOUTUBE_LINK}}
+## 1. Source, dataset và environment
 
-## 1. Chuẩn bị
-
-Chạy các lệnh từ thư mục gốc repo. Dùng Python 3.11 trên Ubuntu hoặc macOS:
+Giải nén Code, mở terminal tại root repo, nơi có start.sh và app/. Native dùng Python **3.11** trên Ubuntu/macOS; cần Internet khi cài dependencies.
 
 ```bash
 python3.11 -m venv .venv
 .venv/bin/python -m pip install -r requirements-analysis.txt
 ```
 
-Dataset có sẵn ở `data/downloads/jm1.csv`. SHA-256:
+Dataset đã có tại `data/downloads/jm1.csv`. Giữ nguyên CSV và kiểm tra SHA-256:
 
 ```text
 {{DATASET_SHA256}}
 ```
 
-Kiểm tra bằng `sha256sum` trên Ubuntu hoặc `shasum -a 256` trên macOS. Không sửa file CSV gốc. Môi trường phân tích dùng scikit-learn **1.7.2**; các phiên bản được cố định trong requirements.
+```bash
+sha256sum data/downloads/jm1.csv       # Ubuntu
+shasum -a 256 data/downloads/jm1.csv   # macOS
+```
 
-Để xuất PDF, cài Pandoc và TeX Live/MacTeX có pdfLaTeX, latexmk, VnTeX, TikZ và pdfpages. PyMuPDF được cài cùng requirements để dàn lại thông tin sinh viên trên trang bìa.
+Các phiên bản được pin trong requirements; scikit-learn là **1.7.2**.
 
-## 2. Chạy EDA, training và vẽ biểu đồ
+## 2. Reproduce EDA và baseline
+
+Chạy theo đúng thứ tự:
 
 ```bash
 .venv/bin/python scripts/reproduce_eda.py
@@ -36,153 +39,135 @@ Kiểm tra bằng `sha256sum` trên Ubuntu hoặc `shasum -a 256` trên macOS. K
 .venv/bin/python scripts/reproduce_report_figures.py
 ```
 
-| Kết quả | Vị trí |
-|---|---|
-| Bảng, JSON và hình EDA | analysis/outputs/ |
-| Notebook chạy lại từ kernel mới, counts 1-9 | notebooks/jm1_eda.ipynb |
-| Model, metrics và môi trường train | notebooks/experiment-results/ |
-| Biểu đồ vector và score holdout | analysis/outputs/report/ |
+Outputs cần kiểm tra:
 
-Các lệnh này không thay model đang phục vụ hoặc dữ liệu người dùng. Script vẽ chấm lại model và đối chiếu metrics trước khi xuất hình.
+- **EDA:** analysis/outputs/ có summary.json, CSV và hình; notebooks/jm1_eda.ipynb có outputs, counts 1-9 từ kernel mới.
+- **Baseline:** notebooks/experiment-results/ có jm1-candidate.pkl, evaluation.json, confusion_matrix.csv và environment.json.
+- **Figures:** 16 hình PDF/PNG ở analysis/outputs/report/.
+- **Holdout scores:** holdout_predictions.csv trong cùng folder.
 
-Số liệu cần khớp:
+Preprocessing loại 5 dòng invalid, 889 dòng thuộc nhóm conflicting labels và 1.260 duplicates còn lại. Không impute, scale hoặc dùng log1p khi training; log1p chỉ để vẽ. Random Forest dùng 220 trees, max_depth=18, min_samples_leaf=2, class_weight=balanced_subsample và threshold=0,5. Các script không thay active model.
 
-| Đại lượng | Giá trị |
+| Giá trị đối chiếu | Kết quả |
 |---|---:|
-| Dòng gốc / dòng có missing | 10.885 / 5 |
-| Dòng lặp cả nhãn / theo 21 metrics | 1.973 / 2.061 |
-| Nhóm nhãn mâu thuẫn / dòng bị loại trong nhóm | 88 / 889 |
-| Tập đã làm sạch | 8.731 |
-| Train / holdout, seed 261 | 6.984 / 1.747 |
+| Raw / cleaned rows | 10.885 / 8.731 |
+| Raw duplicates: cả nhãn / chỉ 21 metrics | 1.973 / 2.061 |
+| Stratified train / holdout, seed 261 | 6.984 / 1.747 |
 | Accuracy / Precision | 77,90% / 49,34% |
 | Recall / F1 | 29,24% / 36,72% |
 | ROC-AUC / Average Precision | 71,54% / 42,46% |
 
-Confusion matrix theo thứ tự Clean/Defective là `[[1249,115],[271,112]]`. Random Forest dùng n_estimators=220, max_depth=18, min_samples_leaf=2 và decision threshold 0,5. Log1p chỉ để vẽ. Timestamp train có thể khác giữa hai lần chạy.
+Confusion matrix có rows là actual, columns là predicted, theo thứ tự Clean/Defective: `[[1249,115],[271,112]]`. Timestamp và artifact hash có thể đổi giữa các lần train; đối chiếu dataset hash, parameters, split và metrics.
 
-Nếu không có Python 3.11, dùng Docker thay cho bốn lệnh trên:
+**Docker thay cho native analysis.** Cần Docker Engine/Desktop đang chạy. Chạy từ root repo; giữ cùng terminal để dùng lại hàm `analysis`:
 
 ```bash
+mkdir -p ../final-project-submission
 docker build -f Dockerfile.analysis -t modulescope-analysis:local .
-docker run --rm --user "$(id -u):$(id -g)" \
-  -v "$PWD:/workspace" -w /workspace \
-  -e IPYTHONDIR=/tmp/report-ipython \
-  -e JUPYTER_RUNTIME_DIR=/tmp/report-jupyter \
-  modulescope-analysis:local sh -ec \
-  'python scripts/reproduce_eda.py
-   python scripts/execute_eda_notebook.py
-   python scripts/reproduce_results.py
-   python scripts/reproduce_report_figures.py'
+analysis() {
+  docker run --rm --user "$(id -u):$(id -g)" \
+    -v "$PWD:/workspace" \
+    -v "$PWD/../final-project-submission:/submission" -w /workspace \
+    -e IPYTHONDIR=/tmp/report-ipython \
+    -e JUPYTER_RUNTIME_DIR=/tmp/report-jupyter \
+    modulescope-analysis:local "$@"
+}
+analysis python scripts/reproduce_eda.py
+analysis python scripts/execute_eda_notebook.py
+analysis python scripts/reproduce_results.py
+analysis python scripts/reproduce_report_figures.py
 ```
 
-Docker ghi outputs vào source đã mount. Bước tạo PDF ở mục 3 vẫn chạy trên host có TeX.
+## 3. Build report/manual và audit
 
-## 3. Xuất báo cáo và điền hai link
-
-Sau khi hoàn thành mục 2:
+Bước này chạy trên host. Cài **Pandoc** và **TeX Live/MacTeX** có pdfLaTeX, latexmk, VnTeX, TikZ, pdfpages. Native dùng .venv ở mục 1:
 
 ```bash
 .venv/bin/python scripts/build_final_materials.py \
   --output ../final-project-submission
+.venv/bin/python scripts/audit_final_materials.py \
+  --submission ../final-project-submission \
+  --output reports/final/generated/audit.json
 ```
 
-Lệnh tạo ba file:
-
-- `Final_Report.pdf`: báo cáo.
-- `Reproduction_Manual.pdf`: hướng dẫn dạng PDF.
-- `Reproduction_Manual.md`: hướng dẫn dạng Markdown.
-
-Ảnh UI đã có trong source nên không cần chụp lại để build.
-
-Nếu dùng Docker để phân tích và chưa có .venv, tạo môi trường tài liệu bằng Python 3.10 trở lên:
+Nếu chọn Docker analysis, tạo environment tài liệu trên host bằng Python 3.10 trở lên:
 
 ```bash
 python3 -m venv .venv-docs
 .venv-docs/bin/python -m pip install PyMuPDF==1.28.2
 .venv-docs/bin/python scripts/build_final_materials.py \
   --output ../final-project-submission
+analysis python scripts/audit_final_materials.py \
+  --submission /submission --output reports/final/generated/audit.json
 ```
 
-Sửa `drive_url` và `youtube_url` trong `reports/final/submission-config.json` rồi chạy lại lệnh build. Để chuỗi rỗng nếu chưa có URL. Hai link nằm trong header các trang sau bìa; email/Zalo lấy từ cùng file cấu hình. Bố cục bìa gốc được giữ, khối sinh viên được dàn nhiều dòng ở cỡ chữ 12.
+Output gồm `Final_Report.pdf`, `Reproduction_Manual.pdf`, `Reproduction_Manual.md` và `Video_Demo_Outline.md`. Ảnh UI đã có trong source. Audit phải exit 0; JSON ghi từng check và các việc còn chờ xác minh bên ngoài.
 
-Drive phải có Dataset, Code và Manuals. Mở link bằng cửa sổ riêng tư để kiểm tra không bị yêu cầu cấp quyền; xem video YouTube để kiểm tra các chức năng chính. Cập nhật manual trên Drive sau lần build cuối. Chạy lại audit với `--require-links` để phát hiện URL còn thiếu; audit local không xác nhận được quyền truy cập Drive hoặc nội dung video.
+Điền `drive_url`, `youtube_url` trong `reports/final/submission-config.json`, build lại rồi thêm `--require-links` vào lệnh audit. Hai link nằm ở header sau bìa. Drive phải có **Dataset, Code, Manuals**; cập nhật manual mới nhất, mở thử các file và video bằng cửa sổ riêng tư. Audit local không xác nhận được quyền Drive hoặc nội dung YouTube.
 
-## 4. Chạy ứng dụng và kiểm tra trên web
+## 4. Chạy web và kiểm tra các chức năng
+
+Native launcher hỗ trợ Python 3.10-3.13; ưu tiên cùng .venv Python 3.11 ở mục 1. Giữ terminal đã làm mục 1-3 làm terminal B, bao gồm hàm analysis nếu dùng Docker. Mở terminal A mới tại root repo để chạy workspace demo riêng:
 
 ```bash
-./start.sh --demo
+DEMO_WORKSPACE="$(mktemp -d)"
+SDP_RUNTIME_DIR="$DEMO_WORKSPACE/runtime" \
+SDP_MODEL_DIR="$DEMO_WORKSPACE/models" ./start.sh --demo
 ```
 
-Mở <http://127.0.0.1:8000>. Dừng bằng Ctrl+C.
+Mở <http://127.0.0.1:8000>, dừng bằng Ctrl+C. Nếu cổng bận, thêm `--port 8001`. Chạy lại cùng workspace giữ accounts và dữ liệu; workspace mới có credentials sau:
 
-Nếu cổng bận, thêm `--port 8001`. Dữ liệu và mật khẩu hiện tại được giữ nguyên khi workspace đã có tài khoản.
-
-| Vai trò | Email | Mật khẩu demo |
+| Role | Email | Password |
 |---|---|---|
 | User | user@modulescope.local | ModuleScope-user-2026 |
 | Data Scientist | scientist@modulescope.local | ModuleScope-scientist-2026 |
 | Admin | admin@modulescope.local | ModuleScope-admin-2026 |
 
-Tạo các file dùng cho demo:
+Ở terminal B đã dùng mục 1-3, từ root repo:
 
 ```bash
 .venv/bin/python scripts/prepare_demo_assets.py
 ```
 
-Kiểm tra theo thứ tự:
+Với Docker, thay .venv/bin/python bằng analysis python cho bước tạo assets. Bốn file trong **demo-assets/** gồm modules-valid.csv, modules-invalid.csv, candidate.pkl và invalid.pkl. Candidate có 180 trees, chỉ để demo model lifecycle; baseline báo cáo có 220 trees.
 
-1. **User / CSV:** Preview modules-invalid.csv phải báo thiếu loc ở dòng 3 và chặn Run. Preview modules-valid.csv phải có 32 valid, 0 invalid. Xác nhận chạy, tải CSV và mở My history.
-2. **User / giải thích:** Open một record; đọc Input, Reference median và Effect. Dựa vào nhãn observed của ví dụ JM1 để lưu Correct/Incorrect. Lưu 5 review cùng kỳ và version.
-3. **Data Scientist / Performance:** chọn đúng version, đổi Week/Month; xem coverage, F1 và phân bố đầu vào. F1 trên biểu đồ cần 5 review; PSI cần 30 đầu vào. Một kỳ dữ liệu chỉ tạo một điểm.
-4. **Data Scientist / Model:** ghi version A. invalid.pkl bị rejected; candidate.pkl hợp lệ ở trạng thái validated nhưng active vẫn A. Activate để đổi sang B, sau đó Restore A. History giữ version cũ.
-5. **Admin:** tạo tài khoản phụ, Edit role, Lock/Unlock rồi lọc System log để đối chiếu.
+| Role / bước | Kết quả cần thấy |
+|---|---|
+| User: chọn ví dụ JM1, chạy prediction | Nhãn, score, threshold, version và local explanation |
+| User: preview invalid CSV rồi valid CSV | Thiếu loc ở row 3 chặn Run; file đúng có 32 valid, 0 invalid. Xác nhận Run, download CSV và mở My history |
+| User: review 5 records cùng kỳ/version | Correct nếu prediction khớp observed label trong tên ví dụ JM1; Incorrect nếu khác. Save feedback; nhãn demo không phải evaluation độc lập |
+| Data Scientist: Performance | Chọn đúng version/ngày UTC, đổi Week/Month. F1 chart cần 5 reviews/kỳ; PSI cần 30 inputs. Một kỳ chỉ có một điểm |
+| Data Scientist: Model | Ghi A. invalid.pkl bị rejected, A giữ nguyên. candidate.pkl validated vẫn giữ A; Activate chuyển B; Restore đưa về A |
+| Data Scientist / Admin | Export feedback/full history; tạo tài khoản phụ, Edit role, Lock/Unlock và xem System log |
 
-Candidate demo có 180 cây, dùng cho thao tác đổi version. Kết quả khoa học trong báo cáo vẫn dùng baseline 220 cây.
-
-## 5. Chụp lại ảnh UI khi cần
-
-Các lệnh chụp dùng .venv của ứng dụng; launcher ở mục 4 sẽ tạo môi trường này nếu chưa có.
-
-Chạy server trong terminal A với workspace riêng:
+**Retraining từ feedback.** Data Scientist tải `feedbacks.csv` tại Dataset & feedback, lưu thành `notebooks/experiment-results/feedbacks.csv`, rồi chạy:
 
 ```bash
-REPORT_DEMO="$(mktemp -d)"
-export SDP_RUNTIME_DIR="$REPORT_DEMO/runtime"
-export SDP_MODEL_DIR="$REPORT_DEMO/models"
-./start.sh --demo --port 8012
+.venv/bin/python -m app.manage train \
+  --feedback notebooks/experiment-results/feedbacks.csv \
+  --output notebooks/experiment-results/retrained.pkl
 ```
 
-Ở terminal B, từ root repo:
+Hoặc dùng `analysis python -m app.manage train` với cùng arguments. CLI in evaluation mới, xuất bundle và không activate. Upload `retrained.pkl`, kiểm tra validation rồi Activate trên web. Metrics của lần retrain không dùng thay bảng baseline ở mục 2.
 
-```bash
-.venv/bin/python -m pip install -r requirements-browser.txt
-.venv/bin/python -m playwright install chromium
-.venv/bin/python scripts/capture_final_report.py \
-  --url http://127.0.0.1:8012
-```
-
-Cần các file đã tạo ở mục 4. Script ghi dự đoán, feedback và đổi model trên instance được chỉ định; chỉ dùng instance demo riêng. Ảnh được lưu trong `reports/final/assets/ui`. Sau khi chụp, Ctrl+C ở terminal A rồi build lại tài liệu. Ảnh lịch sử trong source là tư liệu từ báo cáo cũ.
-
-## 6. Kiểm tra kết quả và xử lý lỗi
+## 5. Kiểm tra thêm và xử lý lỗi
 
 ```bash
 .venv/bin/python -m pytest -q
 node --check static/app.js
 bash -n start.sh
-.venv/bin/python scripts/audit_final_materials.py \
-  --submission ../final-project-submission \
-  --output reports/final/generated/audit.json
 ```
 
-Suite có 70 trường hợp, dùng dữ liệu tạm. Audit tài liệu kiểm tra header, liên hệ, số liệu baseline và notebook. Xem thêm các trang có biểu đồ để kiểm tra chữ, chú giải và đường nối.
+Docker có thể chạy tests bằng `analysis python -m pytest -q`. Suite hiện có 70 tests và dùng dữ liệu tạm.
 
-| Lỗi | Cách kiểm tra |
-|---|---|
-| Thiếu dataset hoặc số liệu khác | Kiểm tra cwd, hash CSV, seed và environment.json |
-| Không mở được model | Dùng scikit-learn 1.7.2 hoặc train lại |
-| F1/PSI chưa hiện | Kiểm tra version, bộ lọc ngày, số review/inputs |
-| Thiếu hình report | Chạy đủ bốn lệnh ở mục 2 |
-| Lỗi font tiếng Việt/TikZ | Kiểm tra VnTeX và TikZ trong TeX Live/MacTeX |
-| Browser chưa có executable | Chạy playwright install chromium trong đúng venv |
+Chụp UI là bước tùy chọn. Dùng assets và URL của server demo ở mục 4; ví dụ port 8000:
 
-Khi gặp lỗi, lưu thông báo và đối chiếu dataset, môi trường trước khi chạy lại.
+```bash
+.venv/bin/python -m pip install -r requirements-browser.txt
+.venv/bin/python -m playwright install chromium
+.venv/bin/python scripts/capture_final_report.py --url http://127.0.0.1:8000
+```
+
+Script tạo records/feedback, đổi model và lưu ảnh vào `reports/final/assets/ui`. Build lại PDF nếu dùng ảnh mới. Dàn ý quay video nằm ở `Video_Demo_Outline.md`.
+
+Nếu hash/metrics khác hoặc không load model, kiểm tra CSV, seed, environment.json và scikit-learn 1.7.2. Login sai: dùng workspace demo mới. F1/PSI trống: kiểm tra version, ngày UTC và đủ 5 reviews/30 inputs. PDF thiếu hình/font: chạy đủ mục 2, kiểm tra Pandoc, latexmk, VnTeX và TikZ.

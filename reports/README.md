@@ -12,7 +12,7 @@ After reproducing EDA and baseline outputs, run from the repository root:
 .venv/bin/python scripts/build_final_materials.py --output ../final-project-submission
 ```
 
-Before building, run `scripts/reproduce_report_figures.py` to create vector charts from the recorded baseline. The build requires Pandoc, pdfLaTeX, latexmk, VnTeX, TikZ and PyMuPDF (included in requirements-analysis.txt). It writes only `Final_Report.pdf`, `Reproduction_Manual.pdf` and `Reproduction_Manual.md`. It does not package datasets, models, ZIPs or audit materials. See [reproduction manual](../docs/final-manuals.md) for the complete workflow.
+Before building, run `scripts/reproduce_report_figures.py` to create vector charts from the recorded baseline. The build requires Pandoc, pdfLaTeX, latexmk, VnTeX, TikZ and PyMuPDF (included in requirements-analysis.txt). It writes `Final_Report.pdf`, `Reproduction_Manual.pdf`, `Reproduction_Manual.md` and `Video_Demo_Outline.md`. It does not package datasets, models, ZIPs or audit materials. See [reproduction manual](../docs/final-manuals.md) for the complete workflow.
 
 The release PDFs are `outputs/final-report.pdf` and `outputs/final-manuals.pdf`; all build intermediates stay outside Git.
 
