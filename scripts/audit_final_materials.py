@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import pickle
+import re
 import sys
 import unicodedata
 
@@ -47,7 +48,7 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     report_text = normalized(" ".join(p.extract_text() for p in report.pages))
     manuals_text = normalized(" ".join(p.extract_text() for p in manuals.pages))
     cover = normalized(report.pages[0].extract_text())
-    check("Report is readable and manual is concise", len(report.pages) >= 25 and 2 <= len(manuals.pages) <= 6,
+    check("Report is readable and manual is concise", len(report.pages) >= 25 and 2 <= len(manuals.pages) <= 4,
           {"report_pages": len(report.pages), "manuals_pages": len(manuals.pages)})
     for title in ["Phạm vi", "Cơ sở thuật toán", "Thiết kế hệ thống", "Dữ liệu và EDA",
                   "Training và deployment", "Kết quả đánh giá", "Giới hạn"]:
@@ -230,6 +231,30 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
         check("Original EDA provenance hash", sha(source_notebook) == notebook["metadata"]["source_eda"]["sha256"])
     check("Manual covers reproduction and screenshots", all(term in manuals_text for term in
           ["reproduce_report_figures.py", "capture_final_report.py", "build_final_materials.py"]))
+    compact_manual = manuals_text.replace(" ", "")
+    for topic, terms in {
+        "environment and dataset": ["Python3.11", "requirements-analysis.txt", "SHA-256", eda["dataset_sha256"]],
+        "outputs and model compatibility": ["evaluation.json", "environment.json", "jm1-candidate.pkl", "scikit-learn1.7.2"],
+        "Docker analysis and audit": ["Dockerfile.analysis", "IPYTHONDIR", "/submission"],
+        "isolated web demo": ["SDP_RUNTIME_DIR", "SDP_MODEL_DIR", "prepare_demo_assets.py", "demo-assets/"],
+        "feedback retraining": ["app.managetrain", "--feedback", "retrained.pkl"],
+        "submission verification": ["--require-links", "Dataset,Code,Manuals"],
+    }.items():
+        check("Manual covers " + topic, all(term in compact_manual for term in terms), terms)
+    rendered_manual = (submission / "Reproduction_Manual.md").read_text()
+    check("Manual templates resolved", "{{" not in rendered_manual and config["code_ref"] in rendered_manual)
+    page_commands = ["".join(page.extract_text().split()) for page in manuals.pages]
+    blocks = re.findall(r"```(?:bash|text)?\n(.*?)\n```", rendered_manual, flags=re.S)
+    split_blocks = []
+    for index, block in enumerate(blocks, 1):
+        lines = ["".join(line.split()) for line in block.splitlines() if line.strip()]
+        if not any(all(line in page for line in lines) for page in page_commands):
+            split_blocks.append(index)
+    check("Manual command blocks remain on one page", bool(blocks) and not split_blocks,
+          {"blocks": len(blocks), "split_or_missing": split_blocks})
+    outline = submission / "Video_Demo_Outline.md"
+    check("Video outline matches versioned source", outline.is_file() and
+          sha(outline) == sha(ROOT / "docs/final-video-outline.md"))
     pending = []
     for key, label in [("drive_url", "Drive"), ("youtube_url", "YouTube")]:
         if not config[key].strip():
@@ -241,7 +266,8 @@ def audit(submission, output, round_name, source_notebook=None, config_path=None
     receipt = {"round": round_name, "checked_at": datetime.now(timezone.utc).isoformat(),
                "passed": all(c["passed"] for c in checks), "checks": checks,
                "document_sha256": {name: sha(submission / name) for name in
-                                   ["Final_Report.pdf", "Reproduction_Manual.pdf"]},
+                                   ["Final_Report.pdf", "Reproduction_Manual.pdf", "Video_Demo_Outline.md"]
+                                   if (submission / name).is_file()},
                "requirements_sha256": sha(requirements if requirements.exists() else reference),
                "submission_readiness": {"status": "pending_external_verification",
                                         "pending": pending}}

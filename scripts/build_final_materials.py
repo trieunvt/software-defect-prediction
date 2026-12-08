@@ -1,4 +1,4 @@
-"""Build only the final report and reproduction manual."""
+"""Build the final report, reproduction manual and video demo outline."""
 import argparse
 import csv
 import json
@@ -168,9 +168,10 @@ def build(output, config_path):
 \hypersetup{colorlinks=true,urlcolor=Brand,linkcolor=Brand,pdftitle={Hướng dẫn tái lập ModuleScope},pdfauthor={Nguyen Tran Phuoc; Nguyen Vo Thai Trieu}}
 \providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
 \providecommand{\passthrough}[1]{#1}
-\RecustomVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\footnotesize}
+\RecustomVerbatimEnvironment{verbatim}{Verbatim}{fontsize=\footnotesize,samepage=true}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{.35em}
+\setlength{\emergencystretch}{2em}
 \setcounter{secnumdepth}{0}
 \setcounter{tocdepth}{2}
 \pagestyle{fancy}
@@ -183,9 +184,10 @@ def build(output, config_path):
     (generated / "manual.tex").write_text(manual_tex)
     latex(generated / "manual.tex")
     shutil.copy2(generated / "manual.pdf", manuals / "Reproduction_Manual.pdf")
+    shutil.copy2(ROOT / "docs/final-video-outline.md", output / "Video_Demo_Outline.md")
 
     print("Built:", output / "Final_Report.pdf", "and", manuals / "Reproduction_Manual.pdf")
-    print("Only report and manual files were written; submission materials are prepared separately.")
+    print("Wrote the report, manual and video outline; other submission materials are prepared separately.")
 
 
 if __name__ == "__main__":
